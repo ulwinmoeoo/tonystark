@@ -3,20 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tony | Tech, Business Development & Restaurant Operations</title>
-  <meta name="description" content="Personal profile of Tony — based in Bangkok, Thailand. Building web apps, automation bots, and managing restaurant operations." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Tony | Tech Builder, Business Development & Ops</title>
+  <meta name="description" content="Personal profile of Tony — based in Bangkok, Thailand. Building web apps, automation bots, and managing operations at 99 Restaurant." />
+  <meta name="theme-color" content="#050814" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #263449;
-      --text: #f8fafc;
+      --bg: #050814;
+      --surface: rgba(13, 21, 38, 0.62);
+      --surface-strong: rgba(17, 27, 48, 0.78);
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --border: #334155;
+      --cyan: #38bdf8;
+      --cyan-bright: #67e8f9;
+      --indigo: #818cf8;
+      --emerald: #34d399;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --display: 'Space Grotesk', 'Inter', sans-serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     * {
@@ -25,227 +32,975 @@
       padding: 0;
     }
 
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 40px 20px;
+    html {
+      scroll-behavior: smooth;
     }
 
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      padding: 52px 20px 44px;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animated Tech Background Layers */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.065) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 32%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 38%, #000 32%, transparent 100%);
+      animation: gridDrift 18s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 52px 52px; }
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(88px);
+      opacity: 0.36;
+      z-index: -2;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      top: -120px;
+      left: -100px;
+      background: radial-gradient(circle, #0ea5e9, transparent 68%);
+      animation: floatOrb1 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      bottom: -110px;
+      right: -90px;
+      background: radial-gradient(circle, #6366f1, transparent 68%);
+      animation: floatOrb2 20s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      top: 42%;
+      left: 55%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.45), transparent 70%);
+      opacity: 0.22;
+      animation: floatOrb3 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb1 {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(90px, 60px) scale(1.12); }
+    }
+
+    @keyframes floatOrb2 {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(-80px, -65px) scale(1.1); }
+    }
+
+    @keyframes floatOrb3 {
+      from { transform: translate(-40px, -20px) scale(0.95); }
+      to { transform: translate(35px, 40px) scale(1.08); }
+    }
+
+    #tech-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Main Layout */
     .container {
       width: 100%;
-      max-width: 680px;
+      max-width: 740px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: var(--d, 0s);
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Top Status Bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      margin-bottom: 34px;
+      border-radius: 999px;
+      background: rgba(10, 17, 32, 0.65);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid var(--emerald);
+      animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes ping {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      75%, 100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .status-clock {
+      color: var(--cyan-bright);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
     }
 
     /* Profile Header */
     .profile-header {
       text-align: center;
-      margin-bottom: 36px;
+      margin-bottom: 38px;
     }
 
-    .avatar {
-      width: 96px;
-      height: 96px;
+    .avatar-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar-orbit {
+      position: absolute;
+      inset: -9px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      animation: spinReverse 20s linear infinite;
+    }
+
+    .avatar-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--cyan), var(--indigo), var(--cyan-bright), transparent 58%, var(--cyan));
+      animation: spin 5.5s linear infinite;
+      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.42));
+    }
+
+    .avatar-ring::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--bg);
+    }
+
+    .avatar-inner {
+      position: relative;
+      z-index: 1;
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #1d3c63, #091122 72%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.18);
+      display: grid;
+      place-items: center;
+      font-family: var(--display);
+      font-size: 2.5rem;
       font-weight: 700;
-      color: #fff;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.25);
+      color: #e0f2fe;
+      text-shadow: 0 0 22px rgba(56, 189, 248, 0.72);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      opacity: 0.9;
     }
 
     h1 {
-      font-size: 2rem;
+      font-family: var(--display);
+      font-size: clamp(2.2rem, 5vw, 2.85rem);
       font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      background: linear-gradient(120deg, #ffffff 20%, #bae6fd 58%, #a5b4fc 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
     }
 
     .subtitle {
-      color: var(--accent);
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 500;
-      margin-bottom: 12px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .subtitle span {
+      color: var(--cyan);
+      margin: 0 6px;
     }
 
     .bio {
       color: var(--muted);
-      font-size: 0.95rem;
-      max-width: 500px;
+      font-size: 0.94rem;
+      max-width: 520px;
       margin: 0 auto;
     }
 
     /* Section Headings */
-    .section-title {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin: 28px 0 12px;
-      font-weight: 600;
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 32px 0 14px;
     }
 
-    /* Cards Grid */
+    .section-title {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--cyan-bright);
+      white-space: nowrap;
+    }
+
+    .section-line {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(to right, rgba(56, 189, 248, 0.35), transparent);
+    }
+
+    /* Bento Grid & Spotlight Glass Cards */
     .grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 14px;
     }
 
-    @media (min-width: 560px) {
+    @media (min-width: 600px) {
       .grid-2 {
         grid-template-columns: 1fr 1fr;
+      }
+      .span-2 {
+        grid-column: span 2;
       }
     }
 
     .card {
-      background-color: var(--card);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       text-decoration: none;
       color: var(--text);
-      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-      display: block;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  background-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    /* Mouse-following inner spotlight */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(56, 189, 248, 0.16),
+        transparent 58%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    /* Mouse-following glowing border */
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: inherit;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(103, 232, 249, 0.85),
+        rgba(129, 140, 248, 0.5) 40%,
+        transparent 72%
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
     }
 
     .card:hover {
-      background-color: var(--card-hover);
-      border-color: var(--accent);
-      transform: translateY(-2px);
+      transform: translateY(-4px);
+      background: var(--surface-strong);
+      box-shadow: 0 18px 36px -18px rgba(14, 165, 233, 0.38);
+    }
+
+    .card:hover::before,
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--cyan-bright);
+      flex-shrink: 0;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-icon.indigo {
+      background: rgba(129, 140, 248, 0.12);
+      border-color: rgba(129, 140, 248, 0.32);
+      color: #c7d2fe;
+    }
+
+    .card-icon.emerald {
+      background: rgba(52, 211, 153, 0.11);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: #6ee7b7;
+    }
+
+    .card:hover .card-icon {
+      transform: scale(1.06);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+
+    .arrow {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--muted);
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .card:hover .arrow {
+      transform: translate(3px, -3px);
+      color: var(--cyan-bright);
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
     }
 
     .card-title {
-      font-size: 1rem;
+      font-family: var(--display);
+      font-size: 1.08rem;
       font-weight: 600;
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+      color: #f8fafc;
     }
 
     .card-desc {
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: var(--muted);
+      line-height: 1.55;
     }
 
-    /* Skill Tags */
+    .card-meta {
+      position: relative;
+      z-index: 1;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-badge {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    /* Stack Panel */
+    .stack-panel {
+      position: relative;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
     .tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 9px;
     }
 
     .tag {
-      background-color: rgba(56, 189, 248, 0.1);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 4px 10px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: #e0f2fe;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 500;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: default;
+    }
+
+    .tag:hover {
+      transform: translateY(-2px);
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+
+    /* Connect Cards */
+    .connect-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+    }
+
+    .connect-left {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .connect-info {
+      min-width: 0;
+    }
+
+    .connect-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .connect-val {
+      font-family: var(--display);
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #f8fafc;
+      text-decoration: none;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .connect-val:hover {
+      color: var(--cyan-bright);
+    }
+
+    .copy-btn {
+      position: relative;
+      z-index: 2;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--cyan-bright);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--cyan-bright);
+    }
+
+    .copy-btn.copied {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: var(--emerald);
+      color: #6ee7b7;
     }
 
     /* Footer */
     footer {
-      text-align: center;
-      margin-top: 48px;
-      font-size: 0.85rem;
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.73rem;
       color: var(--muted);
     }
 
     footer a {
-      color: var(--accent);
+      color: var(--cyan);
       text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 28px 14px 36px;
+      }
+      .status-bar {
+        font-size: 0.66rem;
+        padding: 7px 12px;
+      }
+      .card {
+        padding: 18px;
+      }
+      footer {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-grid,
+      .bg-orb,
+      .avatar-ring,
+      .avatar-orbit,
+      .pulse-dot::after,
+      .reveal {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- Animated Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-orb orb-3" aria-hidden="true"></div>
+  <canvas id="tech-canvas" aria-hidden="true"></canvas>
+
   <main class="container">
-    <header class="profile-header">
-      <div class="avatar">T</div>
+    <!-- Top Live Status Bar -->
+    <div class="status-bar reveal" style="--d: 0.04s">
+      <div class="status-left">
+        <span class="pulse-dot"></span>
+        <span>SYSTEM ONLINE • BANGKOK, TH</span>
+      </div>
+      <div class="status-clock" id="bkk-clock">--:--:-- ICT</div>
+    </div>
+
+    <!-- Profile Hero -->
+    <header class="profile-header reveal" style="--d: 0.1s">
+      <div class="avatar-wrap">
+        <div class="avatar-orbit"></div>
+        <div class="avatar-ring"></div>
+        <div class="avatar-inner">T</div>
+      </div>
+      <div class="kicker">// tonystark.burmanext.asia</div>
       <h1>Tony</h1>
-      <div class="subtitle">Bangkok, Thailand • Tech Builder & Business Development</div>
+      <div class="subtitle">Tech Builder<span>•</span>Business Development<span>•</span>Ops</div>
       <p class="bio">
-        Managing operations at 99 Restaurant while building web apps, automation bots, and digital tools.
+        Managing operations at 99 Restaurant Bangkok while shipping web apps, automation bots, and modern digital systems.
       </p>
     </header>
 
-    <div class="section-title">Focus & Projects</div>
-    <div class="grid">
-      <a href="https://sites.google.com/view/99restaurantbangkok/home" target="_blank" rel="noopener noreferrer" class="card">
-        <div class="card-title">
-          <span>99 Restaurant Bangkok</span>
-          <span>↗</span>
+    <!-- Focus & Projects Bento Grid -->
+    <div class="section-head reveal" style="--d: 0.18s">
+      <span class="section-title">&gt; Focus &amp; Projects</span>
+      <span class="section-line"></span>
+    </div>
+
+    <section class="grid grid-2">
+      <a href="https://sites.google.com/view/99restaurantbangkok/home" target="_blank" rel="noopener noreferrer" class="card span-2 reveal" style="--d: 0.24s">
+        <div class="card-top">
+          <div class="card-icon emerald" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+          </div>
+          <span class="arrow">↗</span>
         </div>
-        <p class="card-desc">
-          Operations, digital menu, Ocha POS & LINE MAN Wongnai workflows for authentic Chinese & Burmese cuisine.
-        </p>
+        <div class="card-body">
+          <div class="card-title">99 Restaurant Bangkok</div>
+          <p class="card-desc">
+            Operations, bilingual digital menu, Ocha POS &amp; LINE MAN Wongnai workflows for authentic Chinese &amp; Burmese cuisine.
+          </p>
+        </div>
+        <div class="card-meta">
+          <span class="meta-badge">OCHA POS</span>
+          <span class="meta-badge">DIGITAL MENU</span>
+          <span class="meta-badge">LINE MAN WONGNAI</span>
+        </div>
       </a>
 
-      <div class="grid grid-2">
-        <a href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener noreferrer" class="card">
-          <div class="card-title">
-            <span>Web Apps & Bots</span>
-            <span>↗</span>
+      <a href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener noreferrer" class="card reveal" style="--d: 0.3s">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
           </div>
+          <span class="arrow">↗</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Web Apps &amp; Bots</div>
           <p class="card-desc">
-            Full-stack tools, Telegram automation bots, Supabase dashboards & P&L trackers.
+            Full-stack tools, Telegram automation bots, Supabase dashboards &amp; P&amp;L trackers.
           </p>
-        </a>
+        </div>
+        <div class="card-meta">
+          <span class="meta-badge">FULL-STACK</span>
+          <span class="meta-badge">AUTOMATION</span>
+        </div>
+      </a>
 
-        <a href="https://burmanext.asia" target="_blank" rel="noopener noreferrer" class="card">
-          <div class="card-title">
-            <span>Burma Next</span>
-            <span>↗</span>
+      <a href="https://burmanext.asia" target="_blank" rel="noopener noreferrer" class="card reveal" style="--d: 0.36s">
+        <div class="card-top">
+          <div class="card-icon indigo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+            </svg>
           </div>
+          <span class="arrow">↗</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Burma Next</div>
           <p class="card-desc">
-            Digital projects, web solutions & community-focused tech initiatives.
+            Digital projects, web solutions &amp; community-focused tech initiatives.
           </p>
-        </a>
+        </div>
+        <div class="card-meta">
+          <span class="meta-badge">WEB SOLUTIONS</span>
+          <span class="meta-badge">INITIATIVES</span>
+        </div>
+      </a>
+    </section>
+
+    <!-- Stack & Skills -->
+    <div class="section-head reveal" style="--d: 0.42s">
+      <span class="section-title">&gt; Core Stack &amp; Skills</span>
+      <span class="section-line"></span>
+    </div>
+
+    <div class="stack-panel reveal" style="--d: 0.46s">
+      <div class="tags">
+        <span class="tag">B2B Tech BD</span>
+        <span class="tag">Restaurant Ops</span>
+        <span class="tag">JavaScript / React</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">Python</span>
+        <span class="tag">Supabase</span>
+        <span class="tag">Telegram Bots</span>
+        <span class="tag">Cloudflare</span>
       </div>
     </div>
 
-    <div class="section-title">Core Stack & Skills</div>
-    <div class="tags">
-      <span class="tag">B2B Tech BD</span>
-      <span class="tag">Restaurant Ops</span>
-      <span class="tag">JavaScript / React</span>
-      <span class="tag">Node.js</span>
-      <span class="tag">Python</span>
-      <span class="tag">Supabase</span>
-      <span class="tag">Telegram Bots</span>
-      <span class="tag">Cloudflare</span>
+    <!-- Connect -->
+    <div class="section-head reveal" style="--d: 0.52s">
+      <span class="section-title">&gt; Connect</span>
+      <span class="section-line"></span>
     </div>
 
-    <div class="section-title">Connect</div>
-    <div class="grid grid-2">
-      <a href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener noreferrer" class="card">
-        <div class="card-title">
-          <span>GitHub</span>
-          <span>@ulwinmoeoo ↗</span>
+    <section class="grid grid-2">
+      <a href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener noreferrer" class="card connect-row reveal" style="--d: 0.56s">
+        <div class="connect-left">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+          </div>
+          <div class="connect-info">
+            <div class="connect-label">GitHub</div>
+            <div class="connect-val">@ulwinmoeoo</div>
+          </div>
         </div>
+        <span class="arrow">↗</span>
       </a>
-      <a href="mailto:tony@burmanext.asia" class="card">
-        <div class="card-title">
-          <span>Email</span>
-          <span>tony@burmanext.asia ↗</span>
-        </div>
-      </a>
-    </div>
 
-    <footer>
-      © 2026 Tony • Hosted on <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>
+      <div class="card connect-row reveal" style="--d: 0.6s">
+        <div class="connect-left">
+          <div class="card-icon indigo" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </div>
+          <div class="connect-info">
+            <div class="connect-label">Email</div>
+            <a href="mailto:tony@burmanext.asia" class="connect-val">tony@burmanext.asia</a>
+          </div>
+        </div>
+        <button type="button" class="copy-btn" id="copy-email" aria-label="Copy email address">Copy</button>
+      </div>
+    </section>
+
+    <footer class="reveal" style="--d: 0.64s">
+      <span>© 2026 Tony • <a href="https://tonystark.burmanext.asia">tonystark.burmanext.asia</a></span>
+      <span>Deployed on <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a></span>
     </footer>
   </main>
+
+  <script>
+    // 1. Live Bangkok Clock
+    const clockEl = document.getElementById('bkk-clock');
+    function updateClock() {
+      try {
+        const now = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Bangkok',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(new Date());
+        clockEl.textContent = now + ' ICT';
+      } catch {
+        clockEl.textContent = 'UTC+7';
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // 2. Cursor-Tracking Spotlight Glow on Cards
+    document.querySelectorAll('.card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+      });
+    });
+
+    // 3. Copy Email Button
+    const copyBtn = document.getElementById('copy-email');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('tony@burmanext.asia');
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('copied');
+        }, 1800);
+      } catch {
+        window.location.href = 'mailto:tony@burmanext.asia';
+      }
+    });
+
+    // 4. Lightweight Interactive Neural/Constellation Canvas
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced) {
+      const canvas = document.getElementById('tech-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, dpr = 1, rafId = null;
+      const mouse = { x: null, y: null, radius: 135 };
+      const nodes = [];
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = width < 640 ? 26 : 50;
+        nodes.length = 0;
+        for (let i = 0; i < targetCount; i++) {
+          nodes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: (Math.random() - 0.5) * 0.42,
+            r: Math.random() * 1.4 + 0.9
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+
+          if (a.x < 0 || a.x > width) a.vx *= -1;
+          if (a.y < 0 || a.y > height) a.vy *= -1;
+
+          // Draw node
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(103, 232, 249, 0.55)';
+          ctx.fill();
+
+          // Node-to-node links
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 125) {
+              const alpha = (1 - dist / 125) * 0.22;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+
+          // Cursor link
+          if (mouse.x !== null && mouse.y !== null) {
+            const dx = a.x - mouse.x;
+            const dy = a.y - mouse.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < mouse.radius) {
+              const alpha = (1 - dist / mouse.radius) * 0.42;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `rgba(129, 140, 248, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+
+        rafId = requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      window.addEventListener('pointerleave', () => {
+        mouse.x = null;
+        mouse.y = null;
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!document.hidden && !rafId) {
+          draw();
+        }
+      });
+
+      resize();
+      draw();
+    }
+  </script>
 </body>
 </html>
