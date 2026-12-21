@@ -215,143 +215,143 @@
       75% { transform: translate(-2px, -1px); }
       100% { transform: translate(2px, 1px); }
     }
-
-    /* Status Dot Pulse */
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      animation: dotPulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes dotPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.75); }
-    }
-
-    /* Integrity Bar */
-    .meter-track {
-      height: 6px;
-      width: 100%;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-
-    .meter-fill {
-      height: 100%;
-      border-radius: 999px;
-      width: 14%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 12px var(--accent);
-      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
-    }
-
-    html[data-mode="breach"] .meter-fill {
-      animation: pulseBar 1.4s ease-in-out infinite;
-    }
-
-    @keyframes pulseBar {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.58; }
-    }
-
-    /* Action Buttons */
-    .btn-primary {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 0.38rem 0.85rem;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #05080d;
-      border: 1px solid var(--accent);
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 0 16px var(--glow);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
-
-    .btn-ghost {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      padding: 0.38rem 0.72rem;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .btn-ghost:hover:not(:disabled) {
-      background: rgba(var(--accent-rgb), 0.14);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    /* Stack Pills */
-    .stack-pill {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      padding: 0.28rem 0.62rem;
-      border-radius: 999px;
-      background: rgba(var(--accent-rgb), 0.08);
-      border: 1px solid rgba(var(--accent-rgb), 0.28);
-      color: #e2e8f0;
-      transition: border-color 0.3s ease, background-color 0.3s ease;
-    }
-
-    /* Tamper Tag */
-    .tamper-tag {
-      font-family: var(--font-mono);
-      font-size: 0.6rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      padding: 0.12rem 0.42rem;
-      border-radius: 4px;
-      background: rgba(255, 42, 85, 0.16);
-      border: 1px solid rgba(255, 42, 85, 0.45);
-      color: #ff6b86;
-    }
-
-    html[data-mode="restored"] .tamper-tag {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #34d399;
-    }
-
-    /* Avatar Monogram */
-    .avatar-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-family: var(--font-mono);
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18), rgba(15, 23, 42, 0.9));
-      border: 1px solid var(--border);
-      box-shadow: 0 0 18px var(--glow);
+    /* Avatar Frame & Mode-Reactive Photo */
+    .avatar-wrap {
+      position: relative;
+      width: 76px;
+      height: 76px;
       flex-shrink: 0;
-      transition: all 0.35s ease;
+    }
+
+    .avatar-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18), rgba(15, 23, 42, 0.92));
+      border: 1.5px solid var(--border);
+      box-shadow: 0 0 20px var(--glow);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: filter 0.45s ease, transform 0.35s ease;
+    }
+
+    .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-shadow: 0 0 12px var(--glow);
+    }
+
+    /* Subtle crimson tint + scanlines overlay in Breach Mode */
+    .avatar-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.28) 0px,
+          rgba(0, 0, 0, 0.28) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, rgba(255, 42, 85, 0.24), rgba(255, 42, 85, 0.08));
+      mix-blend-mode: screen;
+      transition: opacity 0.45s ease;
+    }
+
+    html[data-mode="breach"] .avatar-box {
+      border-color: rgba(255, 42, 85, 0.72);
+      box-shadow: 0 0 22px rgba(255, 42, 85, 0.38), inset 0 0 14px rgba(255, 42, 85, 0.25);
+    }
+
+    html[data-mode="breach"] .avatar-img {
+      filter: grayscale(0.45) contrast(1.22) brightness(0.92);
+    }
+
+    html[data-mode="breach"] .avatar-overlay {
+      opacity: 1;
+    }
+
+    html[data-mode="restored"] .avatar-box {
+      border-color: rgba(16, 185, 129, 0.75);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.32), 0 0 0 1px rgba(34, 211, 238, 0.22);
+    }
+
+    html[data-mode="restored"] .avatar-img {
+      filter: none;
+    }
+
+    html[data-mode="restored"] .avatar-overlay {
+      opacity: 0;
+    }
+
+    /* Verified / Online corner indicator dot (Restored Mode) */
+    .avatar-online-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2.5px solid #0b0f18;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.85);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+    }
+
+    html[data-mode="restored"] .avatar-online-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Glitch burst jitter on avatar */
+    body.glitch-burst .avatar-box {
+      animation: avatarGlitch 0.14s infinite;
+      box-shadow: -3px 0 0 rgba(0, 240, 255, 0.7), 3px 0 0 rgba(255, 42, 85, 0.75), 0 0 26px rgba(255, 42, 85, 0.55);
+    }
+
+    body.glitch-burst .avatar-img {
+      filter: grayscale(0.2) contrast(1.45) hue-rotate(-14deg);
+    }
+
+    @keyframes avatarGlitch {
+      0% { transform: translate(0, 0); }
+      33% { transform: translate(-2px, 1px); }
+      66% { transform: translate(2px, -1px); }
+      100% { transform: translate(-1px, -1px); }
+    }
+
+    /* Smooth scanline flicker during the 1.1s restore transition */
+    body.is-patching .avatar-box {
+      animation: patchFlicker 0.18s linear infinite;
+    }
+
+    body.is-patching .avatar-overlay {
+      opacity: 0.75;
+    }
+
+    @keyframes patchFlicker {
+      0%, 100% { opacity: 1; filter: brightness(1.05); }
+      50% { opacity: 0.72; filter: brightness(1.3); }
     }
 
     /* Patching Overlay Bar inside card */
@@ -424,7 +424,19 @@
         <!-- Identity Tile -->
         <div class="tile md:col-span-7 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5 min-w-0">
-            <div class="avatar-box" id="avatar-box">TB</div>
+            <div class="avatar-wrap">
+              <div class="avatar-box" id="avatar-box">
+                <img
+                  src="avatar.png"
+                  alt="Tony BKK"
+                  class="avatar-img"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div class="avatar-fallback" style="display:none;">TB</div>
+                <div class="avatar-overlay" aria-hidden="true"></div>
+              </div>
+              <span class="avatar-online-dot" aria-label="Online"></span>
+            </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <h2 class="text-base sm:text-lg font-bold tracking-tight text-white" style="font-family: var(--font-display);">TONY</h2>
@@ -647,6 +659,7 @@
         isTransitioning = true;
         btnMode.disabled = true;
         btnGlitch.disabled = true;
+        body.classList.add('is-patching');
         patchBanner.classList.add('active');
         patchBar.style.width = '0%';
         patchPct.textContent = '0%';
@@ -662,6 +675,7 @@
           if (pct < 100) {
             requestAnimationFrame(tick);
           } else {
+            body.classList.remove('is-patching');
             patchBanner.classList.remove('active');
             applyRestoredState();
             isTransitioning = false;
