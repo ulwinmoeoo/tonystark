@@ -2,38 +2,39 @@
 <html lang="en" data-mode="breach">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>TONY // Cyber Breach Simulation</title>
-  <meta name="theme-color" content="#07090e" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tony — Cyber Breach Simulation</title>
+  <meta name="description" content="Ultra-concise single-screen profile of Tony with an interactive Breach Mode and Restored Mode simulation." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg: #07090e;
-      --card: rgba(11, 15, 24, 0.76);
-      --tile: rgba(17, 22, 34, 0.62);
-      --text: #f1f5f9;
-      --muted: #8b9bb4;
-      --accent: #ff2a55;
-      --accent-2: #f59e0b;
-      --accent-rgb: 255, 42, 85;
-      --border: rgba(255, 42, 85, 0.3);
-      --glow: rgba(255, 42, 85, 0.28);
-      --split-a: #00f0ff;
-      --split-b: #ff2a55;
-      --font-sans: 'Inter', sans-serif;
-      --font-display: 'Space Grotesk', sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --bg: #070305;
+      --panel-bg: rgba(20, 7, 11, 0.72);
+      --accent: #ff2a4b;
+      --accent-2: #ff6b81;
+      --accent-dim: rgba(255, 42, 75, 0.14);
+      --accent-border: rgba(255, 42, 75, 0.36);
+      --accent-glow: rgba(255, 42, 75, 0.42);
+      --text-main: #fff1f3;
+      --text-muted: #c9a3aa;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --display: 'Space Grotesk', 'Inter', sans-serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     html[data-mode="restored"] {
+      --bg: #030a0c;
+      --panel-bg: rgba(6, 20, 24, 0.74);
       --accent: #10b981;
-      --accent-2: #22d3ee;
-      --accent-rgb: 16, 185, 129;
-      --border: rgba(16, 185, 129, 0.3);
-      --glow: rgba(16, 185, 129, 0.24);
+      --accent-2: #06b6d4;
+      --accent-dim: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(6, 182, 212, 0.34);
+      --accent-glow: rgba(16, 185, 129, 0.38);
+      --text-main: #ecfeff;
+      --text-muted: #94b8be;
     }
 
     * {
@@ -42,24 +43,18 @@
       padding: 0;
     }
 
-    html, body {
-      min-height: 100dvh;
+    html,
+    body {
+      height: 100%;
       width: 100%;
+      overflow: hidden;
       background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      color: var(--text-main);
+      font-family: var(--sans);
+      transition: background-color 0.5s ease, color 0.4s ease;
     }
 
-    @media (min-width: 768px) {
-      html, body {
-        height: 100dvh;
-        overflow: hidden;
-      }
-    }
-
-    /* Animated Matrix / Hex Rain Canvas */
+    /* Full-Screen Matrix / Hex Background Canvas */
     #matrix-canvas {
       position: fixed;
       inset: 0;
@@ -67,688 +62,484 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.32;
+      opacity: 0.52;
     }
 
-    /* Vignette & Faint CRT Scanlines */
+    /* Ambient Radial Vignette */
     .vignette {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(ellipse at 50% 45%, rgba(var(--accent-rgb), 0.1), transparent 58%),
-        radial-gradient(ellipse at center, transparent 42%, rgba(4, 6, 10, 0.85) 100%);
-      transition: background 0.45s ease;
+        radial-gradient(circle at 50% 48%, transparent 25%, rgba(0, 0, 0, 0.72) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.16) 0px,
+          rgba(0, 0, 0, 0.16) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      opacity: 0.65;
+      transition: opacity 0.4s ease;
     }
 
-    .scanlines {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.22) 0px,
-        rgba(0, 0, 0, 0.22) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-      opacity: 0.38;
+    html[data-mode="restored"] .vignette {
+      opacity: 0.32;
     }
 
-    /* Center Stage */
+    /* Centered Zero-Scroll Stage */
     .stage {
       position: relative;
       z-index: 10;
-      min-height: 100dvh;
+      height: 100dvh;
       width: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 1rem;
     }
 
     /* Glassmorphic Cyber Bento Card */
-    .bento-shell {
+    .bento-card {
+      position: relative;
       width: 100%;
-      max-width: 820px;
-      border-radius: 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      max-width: 420px;
+      border-radius: 1.5rem;
+      border: 1px solid var(--accent-border);
+      background: var(--panel-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       box-shadow:
-        0 24px 64px rgba(0, 0, 0, 0.65),
-        0 0 36px var(--glow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      padding: 1.25rem;
-      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 0 36px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 1.75rem 1.5rem 1.5rem;
+      overflow: hidden;
+      transition: border-color 0.45s ease, background-color 0.45s ease, box-shadow 0.45s ease;
     }
 
-    @media (min-width: 640px) {
-      .bento-shell {
-        padding: 1.5rem 1.75rem;
-      }
-    }
-
-    .tile {
-      border-radius: 14px;
-      background: var(--tile);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      padding: 0.9rem 1rem;
-      transition: border-color 0.3s ease, background-color 0.3s ease;
-    }
-
-    html[data-mode="breach"] .tile {
-      border-color: rgba(255, 42, 85, 0.16);
-    }
-
-    html[data-mode="restored"] .tile {
-      border-color: rgba(16, 185, 129, 0.16);
-    }
-
-    /* Glitch Headline */
-    .glitch-text {
-      position: relative;
-      display: inline-block;
-      font-family: var(--font-display);
-      letter-spacing: -0.02em;
-    }
-
-    html[data-mode="breach"] .glitch-text::before,
-    html[data-mode="breach"] .glitch-text::after {
-      content: attr(data-text);
+    /* Subtle top edge highlight */
+    .bento-card::before {
+      content: "";
       position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+      opacity: 0.9;
     }
 
-    html[data-mode="breach"] .glitch-text::before {
-      color: var(--split-a);
-      animation: glitchA 3.2s infinite linear alternate-reverse;
-    }
-
-    html[data-mode="breach"] .glitch-text::after {
-      color: var(--split-b);
-      animation: glitchB 2.7s infinite linear alternate-reverse;
-    }
-
-    @keyframes glitchA {
-      0%, 84%, 100% { opacity: 0; transform: translate(0); clip-path: inset(0 0 0 0); }
-      86% { opacity: 0.8; transform: translate(-3px, 1px); clip-path: inset(12% 0 60% 0); }
-      90% { opacity: 0.6; transform: translate(2px, -1px); clip-path: inset(56% 0 18% 0); }
-      93% { opacity: 0; }
-    }
-
-    @keyframes glitchB {
-      0%, 80%, 100% { opacity: 0; transform: translate(0); clip-path: inset(0 0 0 0); }
-      82% { opacity: 0.8; transform: translate(3px, -1px); clip-path: inset(60% 0 12% 0); }
-      87% { opacity: 0.55; transform: translate(-2px, 1px); clip-path: inset(20% 0 54% 0); }
-      91% { opacity: 0; }
-    }
-
-    /* Intense Manual Glitch Burst */
-    body.glitch-burst .bento-shell {
-      animation: shake 0.11s infinite;
-      filter: contrast(1.22) saturate(1.3);
-      box-shadow: 0 0 44px rgba(255, 42, 85, 0.55), -4px 0 0 rgba(0, 240, 255, 0.35), 4px 0 0 rgba(255, 42, 85, 0.35);
-    }
-
-    body.glitch-burst .glitch-text::before {
-      opacity: 0.95 !important;
-      transform: translate(-5px, 2px) !important;
-      clip-path: inset(10% 0 48% 0) !important;
-    }
-
-    body.glitch-burst .glitch-text::after {
-      opacity: 0.95 !important;
-      transform: translate(5px, -2px) !important;
-      clip-path: inset(52% 0 10% 0) !important;
-    }
-
-    @keyframes shake {
-      0% { transform: translate(0, 0); }
-      25% { transform: translate(-3px, 2px); }
-      50% { transform: translate(3px, -2px); }
-      75% { transform: translate(-2px, -1px); }
-      100% { transform: translate(2px, 1px); }
-    }
-    /* Avatar Frame & Mode-Reactive Photo */
-    .avatar-wrap {
+    /* Avatar Frame (76px x 76px) */
+    .avatar-frame {
       position: relative;
       width: 76px;
       height: 76px;
-      flex-shrink: 0;
-    }
-
-    .avatar-box {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 16px;
+      border-radius: 1rem;
       overflow: hidden;
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18), rgba(15, 23, 42, 0.92));
-      border: 1.5px solid var(--border);
-      box-shadow: 0 0 20px var(--glow);
-      transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 22px var(--accent-glow);
+      background: #0a0a0f;
+      flex-shrink: 0;
+      transition: border-color 0.45s ease, box-shadow 0.45s ease;
     }
 
     .avatar-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      object-position: center 20%;
       display: block;
-      transition: filter 0.45s ease, transform 0.35s ease;
+      transition: filter 0.45s ease, transform 0.25s ease;
     }
 
-    .avatar-fallback {
-      width: 100%;
-      height: 100%;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-shadow: 0 0 12px var(--glow);
-    }
-
-    /* Subtle crimson tint + scanlines overlay in Breach Mode */
-    .avatar-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      background:
-        repeating-linear-gradient(
-          0deg,
-          rgba(0, 0, 0, 0.28) 0px,
-          rgba(0, 0, 0, 0.28) 1px,
-          transparent 1px,
-          transparent 3px
-        ),
-        linear-gradient(180deg, rgba(255, 42, 85, 0.24), rgba(255, 42, 85, 0.08));
-      mix-blend-mode: screen;
-      transition: opacity 0.45s ease;
-    }
-
-    html[data-mode="breach"] .avatar-box {
-      border-color: rgba(255, 42, 85, 0.72);
-      box-shadow: 0 0 22px rgba(255, 42, 85, 0.38), inset 0 0 14px rgba(255, 42, 85, 0.25);
-    }
-
+    /* Breach Mode Avatar Styling */
     html[data-mode="breach"] .avatar-img {
-      filter: grayscale(0.45) contrast(1.22) brightness(0.92);
+      filter: contrast(1.25) saturate(0.75) sepia(0.35) hue-rotate(-38deg);
     }
 
-    html[data-mode="breach"] .avatar-overlay {
-      opacity: 1;
-    }
-
-    html[data-mode="restored"] .avatar-box {
-      border-color: rgba(16, 185, 129, 0.75);
-      box-shadow: 0 0 22px rgba(16, 185, 129, 0.32), 0 0 0 1px rgba(34, 211, 238, 0.22);
-    }
-
+    /* Restored Mode Avatar Styling */
     html[data-mode="restored"] .avatar-img {
       filter: none;
     }
 
-    html[data-mode="restored"] .avatar-overlay {
-      opacity: 0;
-    }
-
-    /* Verified / Online corner indicator dot (Restored Mode) */
-    .avatar-online-dot {
+    /* Avatar Scanline Overlay in Breach Mode */
+    .avatar-scanlines {
       position: absolute;
-      bottom: -2px;
-      right: -2px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #10b981;
-      border: 2.5px solid #0b0f18;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.85);
-      opacity: 0;
-      transform: scale(0.5);
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      inset: 0;
       pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 42, 75, 0.22) 0px,
+        rgba(255, 42, 75, 0.22) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      opacity: 1;
+      transition: opacity 0.4s ease;
     }
 
-    html[data-mode="restored"] .avatar-online-dot {
+    html[data-mode="restored"] .avatar-scanlines {
+      opacity: 0;
+    }
+
+    /* Avatar Flicker During Transition */
+    .is-decrypting .avatar-scanlines {
+      opacity: 1;
+      animation: avatarFlicker 0.14s steps(2) infinite;
+    }
+
+    .is-decrypting .avatar-img {
+      filter: contrast(1.4) brightness(1.15);
+    }
+
+    @keyframes avatarFlicker {
+      0% { opacity: 0.2; transform: translateY(-2px); }
+      50% { opacity: 0.95; transform: translateY(2px); }
+      100% { opacity: 0.35; transform: translateY(0); }
+    }
+
+    /* RGB Jitter on Glitch Burst */
+    .glitch-burst .avatar-frame {
+      animation: avatarJitter 0.12s steps(2) infinite;
+      box-shadow: -3px 0 12px rgba(255, 42, 75, 0.8), 3px 0 12px rgba(6, 182, 212, 0.75);
+    }
+
+    @keyframes avatarJitter {
+      0% { transform: translate(-2px, 1px); }
+      33% { transform: translate(2px, -1px); }
+      66% { transform: translate(-1px, -2px); }
+      100% { transform: translate(1px, 2px); }
+    }
+
+    /* Online Corner Dot (Restored Mode Only) */
+    .online-dot {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 3px solid #041216;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    html[data-mode="restored"] .online-dot {
       opacity: 1;
       transform: scale(1);
     }
 
-    /* Glitch burst jitter on avatar */
-    body.glitch-burst .avatar-box {
-      animation: avatarGlitch 0.14s infinite;
-      box-shadow: -3px 0 0 rgba(0, 240, 255, 0.7), 3px 0 0 rgba(255, 42, 85, 0.75), 0 0 26px rgba(255, 42, 85, 0.55);
+    /* Glitch Headline */
+    .name-heading {
+      font-family: var(--display);
+      position: relative;
+      display: inline-block;
+      letter-spacing: 0.04em;
     }
 
-    body.glitch-burst .avatar-img {
-      filter: grayscale(0.2) contrast(1.45) hue-rotate(-14deg);
+    .glitch-burst .name-heading {
+      text-shadow: -2px 0 #ff2a4b, 2px 0 #06b6d4;
+      animation: textShake 0.1s steps(2) infinite;
     }
 
-    @keyframes avatarGlitch {
-      0% { transform: translate(0, 0); }
-      33% { transform: translate(-2px, 1px); }
-      66% { transform: translate(2px, -1px); }
-      100% { transform: translate(-1px, -1px); }
+    @keyframes textShake {
+      0% { transform: translate(1px, -1px); }
+      50% { transform: translate(-2px, 1px); }
+      100% { transform: translate(1px, 1px); }
     }
 
-    /* Smooth scanline flicker during the 1.1s restore transition */
-    body.is-patching .avatar-box {
-      animation: patchFlicker 0.18s linear infinite;
+    /* Status Banner Pulse */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: dotPulse 1.4s ease-in-out infinite;
     }
 
-    body.is-patching .avatar-overlay {
-      opacity: 0.75;
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
     }
 
-    @keyframes patchFlicker {
-      0%, 100% { opacity: 1; filter: brightness(1.05); }
-      50% { opacity: 0.72; filter: brightness(1.3); }
+    /* Decryption Progress Bar */
+    .patch-track {
+      height: 4px;
+      width: 100%;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
 
-    /* Patching Overlay Bar inside card */
-    .patch-banner {
-      display: none;
-      margin-bottom: 0.9rem;
-      padding: 0.55rem 0.8rem;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+    .is-decrypting .patch-track {
+      opacity: 1;
     }
 
-    .patch-banner.active {
-      display: block;
+    .patch-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Mono Utility */
+    .font-mono-hud {
+      font-family: var(--mono);
     }
   </style>
 </head>
 <body>
+  <!-- Full-Screen Animated Matrix / Hex Background -->
   <canvas id="matrix-canvas" aria-hidden="true"></canvas>
   <div class="vignette" aria-hidden="true"></div>
-  <div class="scanlines" aria-hidden="true"></div>
 
-  <main class="stage">
-    <section class="bento-shell" aria-label="Tony Profile Cyber Bento Card">
-      <!-- Top Utility Bar -->
-      <header class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-white/10">
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11px] font-semibold tracking-wider uppercase"
-             style="font-family: var(--font-mono); border-color: var(--border); background: rgba(var(--accent-rgb), 0.08); color: var(--accent);">
-          <span class="status-dot"></span>
-          <span id="status-pill-text">SIMULATION · BREACHED</span>
+  <!-- Zero-Scroll Single-Screen Stage -->
+  <main class="stage" id="stage">
+    <section class="bento-card flex flex-col gap-5" aria-label="Tony's Profile Card">
+      <!-- Status Alert Banner (Breach) / Status Badge (Restored) -->
+      <div id="status-banner" class="font-mono-hud flex items-center justify-between gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-dim)] px-3.5 py-2 text-[11px] font-semibold tracking-wider text-[var(--accent)]">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="status-dot shrink-0" aria-hidden="true"></span>
+          <span id="status-title" class="truncate">SYSTEM COMPROMISED</span>
         </div>
-
-        <div class="flex items-center gap-2">
-          <button type="button" id="btn-glitch" class="btn-ghost">GLITCH</button>
-          <button type="button" id="btn-mode" class="btn-primary">RESTORE</button>
-        </div>
-      </header>
-
-      <!-- Hero Headline -->
-      <div class="mb-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <span id="micro-label" class="text-[11px] tracking-[0.14em] uppercase" style="font-family: var(--font-mono); color: var(--accent-2);">
-            DEMO BREACH // TONY.SYS
-          </span>
-          <span id="hex-accent" class="text-[10px] text-slate-400 tracking-widest hidden sm:inline" style="font-family: var(--font-mono);">
-            0x7F · HIJACKED
-          </span>
-        </div>
-        <h1 id="main-headline" class="glitch-text text-2xl sm:text-4xl font-bold text-white" data-text="ACCESS COMPROMISED">
-          ACCESS COMPROMISED
-        </h1>
-        <p id="hero-sub" class="text-xs sm:text-sm text-slate-400 mt-1" style="font-family: var(--font-mono);">
-          Tampered profile view — click RESTORE to patch
-        </p>
+        <span id="status-sub" class="text-[10px] opacity-85 shrink-0">UNAUTHORIZED ACCESS</span>
       </div>
 
-      <!-- Decryption Progress Banner (shown during ~1.1s transition) -->
-      <div id="patch-banner" class="patch-banner" aria-live="polite">
-        <div class="flex items-center justify-between text-[11px] font-mono text-emerald-300 mb-1.5">
-          <span>PATCHING SYSTEM INTEGRITY...</span>
-          <span id="patch-pct">0%</span>
+      <!-- Profile Header: Avatar + Identity -->
+      <div class="flex items-center gap-4">
+        <div class="relative shrink-0">
+          <div class="avatar-frame">
+            <img
+              src="avatar.png"
+              alt="Tony"
+              class="avatar-img"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden w-full h-full items-center justify-center font-mono-hud text-xl font-bold tracking-wider text-[var(--accent)] bg-black/90">
+              TB
+            </div>
+            <div class="avatar-scanlines" aria-hidden="true"></div>
+          </div>
+          <span class="online-dot" aria-hidden="true" title="Online"></span>
         </div>
-        <div class="meter-track">
-          <div id="patch-bar" class="meter-fill" style="width: 0%; background: linear-gradient(90deg, #10b981, #22d3ee);"></div>
+
+        <div class="min-w-0 flex-1">
+          <h1 id="profile-name" class="name-heading text-2xl sm:text-3xl font-bold text-[var(--text-main)] leading-tight">
+            Tony
+          </h1>
+          <p id="profile-role" class="font-mono-hud text-[11px] sm:text-xs text-[var(--accent-2)] mt-1 truncate">
+            Founder &amp; Full-Stack Builder · Bangkok
+          </p>
         </div>
       </div>
 
-      <!-- Compact Bento Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <!-- Identity Tile -->
-        <div class="tile md:col-span-7 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3.5 min-w-0">
-            <div class="avatar-wrap">
-              <div class="avatar-box" id="avatar-box">
-                <img
-                  src="avatar.png"
-                  alt="Tony BKK"
-                  class="avatar-img"
-                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                />
-                <div class="avatar-fallback" style="display:none;">TB</div>
-                <div class="avatar-overlay" aria-hidden="true"></div>
-              </div>
-              <span class="avatar-online-dot" aria-label="Online"></span>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h2 class="text-base sm:text-lg font-bold tracking-tight text-white" style="font-family: var(--font-display);">TONY</h2>
-                <span id="identity-tag" class="tamper-tag">HIJACKED</span>
-              </div>
-              <p class="text-xs text-slate-300 truncate">Full-Stack Builder · Tech BD · Digital Ops</p>
-              <p class="text-[11px] text-slate-400 mt-0.5" style="font-family: var(--font-mono);">Bangkok, TH</p>
-            </div>
-          </div>
-        </div>
+      <!-- Concise One-Line Bio -->
+      <p id="profile-bio" class="text-sm text-[var(--text-muted)] leading-relaxed">
+        Building web apps, automation bots, and real-world digital ops systems.
+      </p>
 
-        <!-- Integrity & Status Tile -->
-        <div class="tile md:col-span-5 flex flex-col justify-center gap-2">
-          <div class="flex items-center justify-between text-[11px] font-semibold tracking-wider" style="font-family: var(--font-mono);">
-            <span id="integrity-label" style="color: var(--accent);">INTEGRITY 14% · OVERRIDE ACTIVE</span>
-          </div>
-          <div class="meter-track">
-            <div id="integrity-bar" class="meter-fill"></div>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-[10px]" style="font-family: var(--font-mono);">
-            <div class="bg-black/30 rounded px-1.5 py-1 border border-white/5 text-center truncate">
-              <span class="text-slate-500 block" id="m1-k">UPTIME</span>
-              <span class="text-slate-200 font-semibold" id="m1-v">00:14</span>
-            </div>
-            <div class="bg-black/30 rounded px-1.5 py-1 border border-white/5 text-center truncate">
-              <span class="text-slate-500 block" id="m2-k">EXPOSURE</span>
-              <span class="text-slate-200 font-semibold" id="m2-v">SIMULATED</span>
-            </div>
-            <div class="bg-black/30 rounded px-1.5 py-1 border border-white/5 text-center truncate">
-              <span class="text-slate-500 block" id="m3-k">NODES</span>
-              <span class="text-slate-200 font-semibold" id="m3-v">04</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Stack Tile -->
-        <div class="tile md:col-span-5 flex flex-col justify-between gap-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] uppercase tracking-[0.14em] text-slate-400" style="font-family: var(--font-mono);">Core Stack</span>
-            <span id="stack-tag" class="tamper-tag">[REDACTED]</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <span class="stack-pill">Python</span>
-            <span class="stack-pill">Node.js</span>
-            <span class="stack-pill">React</span>
-            <span class="stack-pill">Supabase</span>
-            <span class="stack-pill">Bots</span>
-            <span class="stack-pill">Automation</span>
-          </div>
-        </div>
-
-        <!-- Selected Work Tile -->
-        <div class="tile md:col-span-7 flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] uppercase tracking-[0.14em] text-slate-400" style="font-family: var(--font-mono);">Selected Work</span>
-            <span id="work-tag" class="tamper-tag">LOCKED</span>
-          </div>
-          <ul class="space-y-1.5 text-xs sm:text-[13px] font-medium text-slate-200" style="font-family: var(--font-mono);">
-            <li class="flex items-center justify-between rounded-lg bg-black/25 px-2.5 py-1.5 border border-white/5">
-              <span>99 Restaurant Digital Ops</span>
-              <span class="text-[10px]" style="color: var(--accent);">01</span>
-            </li>
-            <li class="flex items-center justify-between rounded-lg bg-black/25 px-2.5 py-1.5 border border-white/5">
-              <span>Web Apps &amp; Dashboards</span>
-              <span class="text-[10px]" style="color: var(--accent);">02</span>
-            </li>
-            <li class="flex items-center justify-between rounded-lg bg-black/25 px-2.5 py-1.5 border border-white/5">
-              <span>Telegram Automation Bots</span>
-              <span class="text-[10px]" style="color: var(--accent);">03</span>
-            </li>
-          </ul>
-        </div>
+      <!-- Smooth 1.1s Decryption Progress Bar -->
+      <div class="patch-track" aria-hidden="true">
+        <div class="patch-fill" id="patch-fill"></div>
       </div>
 
-      <!-- Minimal Notice Strip -->
-      <footer class="mt-3.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500" style="font-family: var(--font-mono);">
-        <span id="footer-notice">Safe interactive breach simulation — no real data exposed.</span>
-        <span id="footer-mode-code">STATE: BREACH_DEMO</span>
-      </footer>
+      <!-- Compact Action Controls -->
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          id="btn-mode-toggle"
+          class="font-mono-hud flex-1 py-2.5 px-4 rounded-xl text-xs font-bold tracking-widest uppercase border border-[var(--accent)] bg-[var(--accent)] text-black hover:opacity-90 active:scale-[0.98] transition cursor-pointer shadow-[0_0_20px_var(--accent-glow)]"
+        >
+          RESTORE SYSTEM
+        </button>
+        <button
+          type="button"
+          id="btn-glitch"
+          class="font-mono-hud py-2.5 px-4 rounded-xl text-xs font-bold tracking-widest uppercase border border-[var(--accent-border)] bg-black/40 text-[var(--accent)] hover:border-[var(--accent)] hover:bg-[var(--accent-dim)] active:scale-[0.98] transition cursor-pointer"
+        >
+          GLITCH
+        </button>
+      </div>
     </section>
   </main>
 
   <script>
-    (function () {
+    (() => {
       const root = document.documentElement;
-      const body = document.body;
-
-      // DOM Elements
-      const btnMode = document.getElementById('btn-mode');
+      const stage = document.getElementById('stage');
+      const statusTitle = document.getElementById('status-title');
+      const statusSub = document.getElementById('status-sub');
+      const profileName = document.getElementById('profile-name');
+      const profileBio = document.getElementById('profile-bio');
+      const btnModeToggle = document.getElementById('btn-mode-toggle');
       const btnGlitch = document.getElementById('btn-glitch');
-      const statusPillText = document.getElementById('status-pill-text');
-      const microLabel = document.getElementById('micro-label');
-      const hexAccent = document.getElementById('hex-accent');
-      const mainHeadline = document.getElementById('main-headline');
-      const heroSub = document.getElementById('hero-sub');
-      const identityTag = document.getElementById('identity-tag');
-      const stackTag = document.getElementById('stack-tag');
-      const workTag = document.getElementById('work-tag');
-      const integrityLabel = document.getElementById('integrity-label');
-      const integrityBar = document.getElementById('integrity-bar');
-      const patchBanner = document.getElementById('patch-banner');
-      const patchBar = document.getElementById('patch-bar');
-      const patchPct = document.getElementById('patch-pct');
-      const m1k = document.getElementById('m1-k');
-      const m1v = document.getElementById('m1-v');
-      const m2k = document.getElementById('m2-k');
-      const m2v = document.getElementById('m2-v');
-      const m3k = document.getElementById('m3-k');
-      const m3v = document.getElementById('m3-v');
-      const footerNotice = document.getElementById('footer-notice');
-      const footerModeCode = document.getElementById('footer-mode-code');
+      const patchFill = document.getElementById('patch-fill');
 
-      let mode = 'breach';
+      let currentMode = 'breach';
       let isTransitioning = false;
-      let uptimeSeconds = 14;
-      let matrixSpeed = 1;
-
-      const GLYPHS = '0123456789ABCDEF#$%*+-<>=';
-
-      // Scramble / Unscramble Text Effect
-      function scrambleTo(el, target, durationMs = 550) {
-        const start = performance.now();
-        const len = target.length;
-        function frame(now) {
-          const progress = Math.min((now - start) / durationMs, 1);
-          const revealed = Math.floor(progress * len);
-          let out = '';
-          for (let i = 0; i < len; i++) {
-            const ch = target[i];
-            if (ch === ' ') {
-              out += ' ';
-            } else if (i < revealed) {
-              out += ch;
-            } else {
-              out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-            }
-          }
-          el.textContent = out;
-          if (el.hasAttribute('data-text')) {
-            el.setAttribute('data-text', out);
-          }
-          if (progress < 1) {
-            requestAnimationFrame(frame);
-          } else {
-            el.textContent = target;
-            if (el.hasAttribute('data-text')) {
-              el.setAttribute('data-text', target);
-            }
-          }
-        }
-        requestAnimationFrame(frame);
-      }
-
-      // Glitch Burst FX
       let glitchTimer = null;
-      function triggerGlitch(ms = 900) {
-        body.classList.add('glitch-burst');
-        matrixSpeed = 3.2;
-        clearTimeout(glitchTimer);
-        glitchTimer = setTimeout(() => {
-          body.classList.remove('glitch-burst');
-          matrixSpeed = 1;
-        }, ms);
-      }
 
-      // Apply Restored Clean Mode
-      function applyRestoredState() {
-        mode = 'restored';
-        root.setAttribute('data-mode', 'restored');
-        statusPillText.textContent = 'ONLINE · SECURED';
-        microLabel.textContent = 'SYSTEM ONLINE // PORTFOLIO';
-        hexAccent.textContent = 'VERIFIED · 100%';
-        scrambleTo(mainHeadline, 'TONY', 500);
-        heroSub.textContent = 'Builder · Tech BD · Digital Ops';
-        identityTag.textContent = 'SYSTEM ONLINE';
-        stackTag.textContent = 'ACTIVE';
-        workTag.textContent = 'LIVE';
-        integrityLabel.textContent = 'INTEGRITY 100% · SECURED';
-        integrityBar.style.width = '100%';
-        m1k.textContent = 'FOCUS';
-        m1v.textContent = 'AI & Auto';
-        m2k.textContent = 'BASE';
-        m2v.textContent = 'Bangkok';
-        m3k.textContent = 'MODE';
-        m3v.textContent = 'Portfolio';
-        btnMode.textContent = 'SIMULATE HACK';
-        footerNotice.textContent = 'Clean portfolio view — zero real data exposed.';
-        footerModeCode.textContent = 'STATE: SECURED';
-      }
-
-      // Apply Breach Mode
-      function applyBreachState() {
-        mode = 'breach';
-        root.setAttribute('data-mode', 'breach');
-        statusPillText.textContent = 'SIMULATION · BREACHED';
-        microLabel.textContent = 'DEMO BREACH // TONY.SYS';
-        hexAccent.textContent = '0x7F · HIJACKED';
-        scrambleTo(mainHeadline, 'ACCESS COMPROMISED', 550);
-        heroSub.textContent = 'Tampered profile view — click RESTORE to patch';
-        identityTag.textContent = 'HIJACKED';
-        stackTag.textContent = '[REDACTED]';
-        workTag.textContent = 'LOCKED';
-        integrityLabel.textContent = 'INTEGRITY 14% · OVERRIDE ACTIVE';
-        integrityBar.style.width = '14%';
-        m1k.textContent = 'UPTIME';
-        m1v.textContent = formatTime(uptimeSeconds);
-        m2k.textContent = 'EXPOSURE';
-        m2v.textContent = 'SIMULATED';
-        m3k.textContent = 'NODES';
-        m3v.textContent = '04';
-        btnMode.textContent = 'RESTORE';
-        footerNotice.textContent = 'Safe interactive breach simulation — no real data exposed.';
-        footerModeCode.textContent = 'STATE: BREACH_DEMO';
-        triggerGlitch(650);
-      }
-
-      // 1.1s Restore / Decrypt Transition
-      function runRestoreTransition() {
-        if (isTransitioning) return;
-        isTransitioning = true;
-        btnMode.disabled = true;
-        btnGlitch.disabled = true;
-        body.classList.add('is-patching');
-        patchBanner.classList.add('active');
-        patchBar.style.width = '0%';
-        patchPct.textContent = '0%';
-        scrambleTo(statusPillText, 'DECRYPTING...', 400);
-
-        const start = performance.now();
-        const total = 1100;
-
-        function tick(now) {
-          const pct = Math.min(Math.round(((now - start) / total) * 100), 100);
-          patchBar.style.width = pct + '%';
-          patchPct.textContent = pct + '%';
-          if (pct < 100) {
-            requestAnimationFrame(tick);
-          } else {
-            body.classList.remove('is-patching');
-            patchBanner.classList.remove('active');
-            applyRestoredState();
-            isTransitioning = false;
-            btnMode.disabled = false;
-            btnGlitch.disabled = false;
-          }
-        }
-        requestAnimationFrame(tick);
-      }
-
-      function formatTime(totalSec) {
-        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-        const secs = String(totalSec % 60).padStart(2, '0');
-        return `${mins}:${secs}`;
-      }
-
-      // Uptime Counter in Breach Mode
-      setInterval(() => {
-        uptimeSeconds++;
-        if (mode === 'breach') {
-          m1v.textContent = formatTime(uptimeSeconds);
-        }
-      }, 1000);
-
-      // Button Events
-      btnMode.addEventListener('click', () => {
-        if (mode === 'breach') {
-          runRestoreTransition();
-        } else {
-          applyBreachState();
-        }
-      });
-
-      btnGlitch.addEventListener('click', () => {
-        triggerGlitch(900);
-      });
-
-      // Subtle Matrix / Hex Character Rain Canvas
+      // Matrix / Hex Background Canvas
       const canvas = document.getElementById('matrix-canvas');
       const ctx = canvas.getContext('2d');
-      const chars = '0123456789ABCDEF';
+      const hexChars = '0123456789ABCDEF#$%*+-';
       const fontSize = 14;
-      let width = 0, height = 0, drops = [];
+      let drops = [];
+      let width = 0;
+      let height = 0;
+      let rafId = null;
+      let lastFrame = 0;
 
       function resizeCanvas() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-        const cols = Math.floor(width / fontSize);
-        drops = Array.from({ length: cols }, () => Math.random() * -40);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        const columns = Math.max(1, Math.floor(width / fontSize));
+        drops = Array.from({ length: columns }, () => Math.random() * -40);
       }
 
-      function drawMatrix() {
-        ctx.fillStyle = 'rgba(7, 9, 14, 0.09)';
-        ctx.fillRect(0, 0, width, height);
+      function drawMatrix(timestamp) {
+        if (timestamp - lastFrame >= 45) {
+          lastFrame = timestamp;
+          const isRestored = currentMode === 'restored';
+          ctx.fillStyle = isRestored ? 'rgba(3, 10, 12, 0.085)' : 'rgba(7, 3, 5, 0.085)';
+          ctx.fillRect(0, 0, width, height);
 
-        ctx.fillStyle = mode === 'breach' ? '#ff2a55' : '#10b981';
-        ctx.font = `${fontSize}px monospace`;
+          ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
 
-        for (let i = 0; i < drops.length; i++) {
-          const ch = chars[Math.floor(Math.random() * chars.length)];
-          ctx.fillText(ch, i * fontSize, Math.floor(drops[i]) * fontSize);
-          if (drops[i] * fontSize > height && Math.random() > 0.975) {
-            drops[i] = 0;
+          for (let i = 0; i < drops.length; i++) {
+            const ch = hexChars[Math.floor(Math.random() * hexChars.length)];
+            const x = i * fontSize;
+            const y = drops[i] * fontSize;
+
+            if (isRestored) {
+              ctx.fillStyle = i % 3 === 0 ? '#06b6d4' : '#10b981';
+            } else {
+              ctx.fillStyle = i % 5 === 0 ? '#ff6b81' : '#ff2a4b';
+            }
+
+            ctx.fillText(ch, x, y);
+
+            if (y > height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i] += 1;
           }
-          drops[i] += 0.48 * matrixSpeed;
         }
-        requestAnimationFrame(drawMatrix);
+        rafId = requestAnimationFrame(drawMatrix);
       }
 
+      // Brief text scramble effect for decryption polish
+      function scrambleText(el, finalText, durationMs = 650) {
+        const glyphs = '!@#$%01ABCDEF<>';
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min(1, (now - start) / durationMs);
+          const revealed = Math.floor(progress * finalText.length);
+          let output = '';
+          for (let i = 0; i < finalText.length; i++) {
+            if (i < revealed || finalText[i] === ' ') {
+              output += finalText[i];
+            } else {
+              output += glyphs[Math.floor(Math.random() * glyphs.length)];
+            }
+          }
+          el.textContent = output;
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = finalText;
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      // Apply UI state for Breach Mode vs. Restored Mode
+      function applyMode(mode) {
+        currentMode = mode;
+        root.setAttribute('data-mode', mode);
+
+        if (mode === 'breach') {
+          statusTitle.textContent = 'SYSTEM COMPROMISED';
+          statusSub.textContent = 'UNAUTHORIZED ACCESS';
+          profileBio.textContent = 'Unauthorized breach simulation active. Restore system to clear interference.';
+          btnModeToggle.textContent = 'RESTORE SYSTEM';
+          btnGlitch.style.display = 'inline-flex';
+          scrambleText(profileName, 'Tony', 420);
+        } else {
+          statusTitle.textContent = 'SYSTEM SECURE';
+          statusSub.textContent = 'ONLINE';
+          profileBio.textContent = 'Building web apps, automation bots, and real-world digital ops systems.';
+          btnModeToggle.textContent = 'SIMULATE HACK';
+          btnGlitch.style.display = 'none';
+          scrambleText(profileName, 'Tony', 520);
+        }
+      }
+
+      // 1.1-second decryption / patching transition
+      function toggleModeWithTransition() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        const nextMode = currentMode === 'breach' ? 'restored' : 'breach';
+
+        stage.classList.add('is-decrypting');
+        btnModeToggle.disabled = true;
+        btnModeToggle.textContent = nextMode === 'restored' ? 'DECRYPTING...' : 'BREACHING...';
+        statusTitle.textContent = nextMode === 'restored' ? 'PATCHING SYSTEM' : 'INJECTING PAYLOAD';
+        statusSub.textContent = nextMode === 'restored' ? 'RESTORING...' : 'OVERRIDING...';
+
+        patchFill.style.transition = 'none';
+        patchFill.style.width = '0%';
+        void patchFill.offsetWidth;
+        patchFill.style.transition = 'width 1.1s cubic-bezier(0.22, 1, 0.36, 1)';
+        patchFill.style.width = '100%';
+
+        setTimeout(() => {
+          applyMode(nextMode);
+          stage.classList.remove('is-decrypting');
+          patchFill.style.width = '0%';
+          btnModeToggle.disabled = false;
+          isTransitioning = false;
+        }, 1100);
+      }
+
+      // Glitch Burst Button (Breach Mode)
+      function triggerGlitchBurst() {
+        if (currentMode !== 'breach' || isTransitioning) return;
+        clearTimeout(glitchTimer);
+        stage.classList.add('glitch-burst');
+        scrambleText(statusTitle, 'SYSTEM COMPROMISED', 380);
+        glitchTimer = setTimeout(() => {
+          stage.classList.remove('glitch-burst');
+        }, 480);
+      }
+
+      btnModeToggle.addEventListener('click', toggleModeWithTransition);
+      btnGlitch.addEventListener('click', triggerGlitchBurst);
       window.addEventListener('resize', resizeCanvas);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!document.hidden && !rafId) {
+          rafId = requestAnimationFrame(drawMatrix);
+        }
+      });
+
       window.addEventListener('load', () => {
         resizeCanvas();
-        drawMatrix();
+        rafId = requestAnimationFrame(drawMatrix);
       });
     })();
   </script>
