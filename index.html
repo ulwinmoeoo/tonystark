@@ -1,273 +1,1223 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="green">
+<html lang="en" data-theme="red">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>root@tonystark:~# Tony | Tech Builder &amp; Ops</title>
-  <meta name="description" content="Personal terminal profile of Tony — Bangkok, Thailand. Tech builder, automation bots, B2B BD, and operations at 99 Restaurant." />
-  <meta name="theme-color" content="#030806" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SYSTEM COMPROMISED // Visual Simulation</title>
+  <meta name="description" content="Harmless single-page interactive cyber-breach UI simulation with Matrix rain, glitch typography, and live terminal." />
+  <meta name="theme-color" content="#040605" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <script src="script.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #040605;
+      --accent: #ff2a4b;
+      --accent-rgb: 255, 42, 75;
+      --accent-dim: rgba(255, 42, 75, 0.16);
+      --accent-border: rgba(255, 42, 75, 0.38);
+      --accent-glow: rgba(255, 42, 75, 0.55);
+      --split-a: #00f0ff;
+      --split-b: #ff0044;
+      --text-main: #f4f7f5;
+      --text-muted: #8a9992;
+      --panel-bg: rgba(7, 10, 9, 0.72);
+      --font-display: 'Orbitron', 'Noto Sans Myanmar', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Noto Sans Myanmar', ui-monospace, monospace;
+    }
+
+    html[data-theme="green"] {
+      --accent: #00ff88;
+      --accent-rgb: 0, 255, 136;
+      --accent-dim: rgba(0, 255, 136, 0.14);
+      --accent-border: rgba(0, 255, 136, 0.38);
+      --accent-glow: rgba(0, 255, 136, 0.5);
+      --split-a: #00e5ff;
+      --split-b: #ff2a6d;
+    }
+
+    html[data-theme="amber"] {
+      --accent: #ffb000;
+      --accent-rgb: 255, 176, 0;
+      --accent-dim: rgba(255, 176, 0, 0.14);
+      --accent-border: rgba(255, 176, 0, 0.4);
+      --accent-glow: rgba(255, 176, 0, 0.5);
+      --split-a: #00f0ff;
+      --split-b: #ff3b30;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-screen Matrix Canvas */
+    #matrix-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    /* Subtle Phosphor Vignette & Noise Grain */
+    .vignette-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.78) 100%),
+        radial-gradient(circle at 50% 25%, rgba(var(--accent-rgb), 0.12), transparent 60%);
+      transition: background 0.35s ease;
+    }
+
+    .noise-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    /* CRT Scanlines */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.45;
+    }
+
+    /* Periodic Horizontal Tear Micro-glitch */
+    .tear-bar {
+      position: fixed;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      z-index: 5;
+      pointer-events: none;
+      background: rgba(var(--accent-rgb), 0.18);
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.35);
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    .tear-bar.active {
+      animation: tearSweep 0.28s linear forwards;
+    }
+
+    @keyframes tearSweep {
+      0% { opacity: 0.85; transform: translate(0, 15vh) scaleY(1.2); }
+      40% { opacity: 0.55; transform: translate(-12px, 48vh) scaleY(2.4); }
+      80% { opacity: 0.7; transform: translate(10px, 76vh) scaleY(0.8); }
+      100% { opacity: 0; transform: translate(0, 96vh); }
+    }
+
+    /* Main Stage Layout */
+    .stage {
+      position: relative;
+      z-index: 10;
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3.25rem 1rem 2rem;
+      gap: 0.85rem;
+    }
+
+    /* Intense Glitch Burst Mode */
+    body.glitch-burst .stage {
+      animation: screenShake 0.12s infinite;
+      filter: contrast(1.28) saturate(1.35);
+    }
+
+    body.glitch-burst .glitch-title::before {
+      opacity: 0.95 !important;
+      transform: translate(-6px, 2px) skewX(-6deg) !important;
+      clip-path: inset(8% 0 42% 0) !important;
+    }
+
+    body.glitch-burst .glitch-title::after {
+      opacity: 0.95 !important;
+      transform: translate(6px, -2px) skewX(6deg) !important;
+      clip-path: inset(52% 0 6% 0) !important;
+    }
+
+    @keyframes screenShake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 2px); }
+      40% { transform: translate(4px, -2px); }
+      60% { transform: translate(-3px, -1px); }
+      80% { transform: translate(3px, 2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* Top-right Discreet Floating Controls */
+    .control-bar {
+      position: fixed;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem;
+      border-radius: 999px;
+      background: rgba(6, 10, 9, 0.78);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.62rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .ctrl-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Top-left Subtle Demo Badge */
+    .demo-corner-badge {
+      position: fixed;
+      top: 0.9rem;
+      left: 0.85rem;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(6, 10, 9, 0.75);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    /* Breached Shield SVG Emblem */
+    .shield-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 14px var(--accent-glow));
+      animation: shieldFlicker 4.5s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes shieldFlicker {
+      0%, 92%, 100% { opacity: 1; transform: scale(1); }
+      94% { opacity: 0.65; transform: scale(0.97) translateX(-1px); }
+      96% { opacity: 0.9; transform: scale(1.02) translateX(1px); }
+      98% { opacity: 0.72; }
+    }
+
+    /* Massive RGB Chromatic Aberration Glitch Headline */
+    .glitch-title {
+      position: relative;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.55rem, 5.4vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: 0.05em;
+      text-align: center;
+      color: var(--text-main);
+      text-shadow: 0 0 24px rgba(var(--accent-rgb), 0.42);
+      max-width: 96vw;
+      word-break: break-word;
+    }
+
+    .glitch-title::before,
+    .glitch-title::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .glitch-title::before {
+      color: var(--split-a);
+      animation: glitchBefore 3.4s infinite linear alternate-reverse;
+    }
+
+    .glitch-title::after {
+      color: var(--split-b);
+      animation: glitchAfter 2.9s infinite linear alternate-reverse;
+    }
+
+    @keyframes glitchBefore {
+      0%, 84%, 100% { opacity: 0; transform: translate(0); clip-path: inset(0 0 0 0); }
+      86% { opacity: 0.8; transform: translate(-3px, 1px); clip-path: inset(12% 0 65% 0); }
+      90% { opacity: 0.7; transform: translate(2px, -1px); clip-path: inset(58% 0 18% 0); }
+      94% { opacity: 0; }
+    }
+
+    @keyframes glitchAfter {
+      0%, 80%, 100% { opacity: 0; transform: translate(0); clip-path: inset(0 0 0 0); }
+      82% { opacity: 0.82; transform: translate(3px, -1px); clip-path: inset(62% 0 10% 0); }
+      87% { opacity: 0.65; transform: translate(-2px, 1px); clip-path: inset(18% 0 56% 0); }
+      91% { opacity: 0; }
+    }
+
+    .subtitle-line {
+      font-size: clamp(0.7rem, 1.8vw, 0.86rem);
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      text-align: center;
+      min-height: 1.4em;
+      font-weight: 500;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 7px;
+      height: 0.95em;
+      background: var(--accent);
+      vertical-align: -2px;
+      margin-left: 3px;
+      animation: blink 0.85s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* Compact Status Telemetry HUD Pills */
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      max-width: 780px;
+      width: 100%;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(8, 12, 11, 0.72);
+      border: 1px solid var(--accent-border);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .hud-key {
+      color: var(--text-muted);
+    }
+
+    .hud-val {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Interactive Terminal Card */
+    .terminal-card {
+      width: 100%;
+      max-width: 760px;
+      flex: 1 1 auto;
+      min-height: 170px;
+      max-height: 280px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(var(--accent-rgb), 0.06);
+      overflow: hidden;
+    }
+
+    .term-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.85rem;
+      border-bottom: 1px solid var(--accent-border);
+      background: rgba(var(--accent-rgb), 0.08);
+      font-size: 0.66rem;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+
+    .term-output {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: #d6e2dc;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-border) transparent;
+    }
+
+    .term-output::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .term-output::-webkit-scrollbar-thumb {
+      background: var(--accent-border);
+      border-radius: 99px;
+    }
+
+    .log-line {
+      margin-bottom: 0.28rem;
+      word-break: break-word;
+    }
+
+    .tag-ok { color: #00ff88; font-weight: 700; }
+    .tag-warn { color: #ffb000; font-weight: 700; }
+    .tag-err { color: #ff2a4b; font-weight: 700; }
+    .tag-info { color: var(--accent); font-weight: 700; }
+
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.85rem;
+      border-top: 1px solid var(--accent-border);
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .term-prompt {
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .term-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      caret-color: var(--accent);
+    }
+
+    /* Footer */
+    .footer-note {
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      color: rgba(138, 153, 146, 0.72);
+      text-align: center;
+    }
+
+    /* Restored / Reboot Cinematic Overlay */
+    .restored-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      background: radial-gradient(circle at center, rgba(0, 255, 136, 0.14), rgba(4, 6, 5, 0.96) 65%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .restored-overlay.visible {
+      display: flex;
+      animation: fadeIn 0.45s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .decrypt-wave {
+      width: min(380px, 85vw);
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(0, 255, 136, 0.15);
+      overflow: hidden;
+      margin: 1.25rem 0;
+      border: 1px solid rgba(0, 255, 136, 0.4);
+    }
+
+    .decrypt-wave-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00d4ff, #00ff88);
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.8);
+      transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Customize Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(2, 4, 3, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 14px;
+      background: #080d0b;
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      padding: 1.25rem;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-dim);
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 640px) {
+      .stage {
+        padding: 3.1rem 0.75rem 0.9rem;
+        gap: 0.65rem;
+      }
+      .shield-wrap {
+        width: 48px;
+        height: 48px;
+      }
+      .demo-corner-badge {
+        display: none;
+      }
+      .ctrl-label {
+        display: none;
+      }
+      .terminal-card {
+        max-height: 240px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- Background Effects -->
+  <!-- Full-viewport Matrix Rain Canvas -->
   <canvas id="matrix-canvas" aria-hidden="true"></canvas>
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="vignette-layer" aria-hidden="true"></div>
+  <div class="noise-layer" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="tear-bar" id="tear-bar" aria-hidden="true"></div>
 
-  <!-- Fast Boot Screen (Click anywhere to skip) -->
-  <div class="boot-screen" id="boot-screen" title="Click to skip">
-    <div class="boot-box">
-      <div class="boot-line" style="--bd: 0.05s">&gt; Initializing secure link to tonystark.burmanext.asia... <span class="boot-ok">[OK]</span></div>
-      <div class="boot-line" style="--bd: 0.25s">&gt; Loading operator profile: TONY [BKK_NODE_99]... <span class="boot-ok">[OK]</span></div>
-      <div class="boot-line" style="--bd: 0.45s">&gt; Mounting modules: web_apps, bots, restaurant_ops, mailer... <span class="boot-ok">[OK]</span></div>
-      <div class="boot-line" style="--bd: 0.65s">&gt; Access granted. Launching interface... <span class="boot-ok">[READY]</span></div>
-      <div class="boot-hint">// click anywhere to skip</div>
+  <!-- Top-left Discreet Badge -->
+  <div class="demo-corner-badge" id="corner-badge">
+    <span class="pulse-dot"></span>
+    <span id="badge-text">SIMULATION // DEMO_NODE</span>
+  </div>
+
+  <!-- Top-right Discreet Floating Controls -->
+  <nav class="control-bar" aria-label="Simulation Controls">
+    <button type="button" class="ctrl-btn" id="btn-theme" title="Cycle Theme (Red / Green / Amber)">
+      <span class="w-2 h-2 rounded-full" id="theme-dot" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
+      <span class="ctrl-label" id="theme-label">RED</span>
+    </button>
+    <button type="button" class="ctrl-btn" id="btn-glitch" title="Trigger Glitch Burst">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span class="ctrl-label">GLITCH</span>
+    </button>
+    <button type="button" class="ctrl-btn" id="btn-audio" title="Toggle Synthetic Audio FX (OFF by default)">
+      <svg id="audio-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      <span class="ctrl-label" id="audio-label">SFX: OFF</span>
+    </button>
+    <button type="button" class="ctrl-btn" id="btn-customize" title="Customize Headline & State">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+      <span class="ctrl-label">EDIT</span>
+    </button>
+  </nav>
+
+  <!-- Main Single-Page Viewport -->
+  <main class="stage">
+    <!-- Hero Emblem -->
+    <div class="shield-wrap" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none">
+        <path d="M32 4L8 14v16c0 15.2 10.2 26.8 24 30 13.8-3.2 24-14.8 24-30V14L32 4Z" stroke="var(--accent)" stroke-width="2.2" fill="rgba(var(--accent-rgb), 0.1)" />
+        <path d="M32 10L14 17.5V30c0 11.4 7.5 20.1 18 22.8 10.5-2.7 18-11.4 18-22.8V17.5L32 10Z" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3" opacity="0.65" />
+        <path d="M32 21v14" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" />
+        <circle cx="32" cy="42.5" r="2.2" fill="var(--accent)" />
+        <!-- Breached Crack Lines -->
+        <path d="M18 22l9 7-4 6" stroke="var(--split-a)" stroke-width="1.2" opacity="0.6" />
+        <path d="M46 36l-8-5 5-7" stroke="var(--split-b)" stroke-width="1.2" opacity="0.6" />
+      </svg>
+    </div>
+
+    <!-- Glitch Headline -->
+    <h1 class="glitch-title" id="main-headline" data-text="SYSTEM COMPROMISED">SYSTEM COMPROMISED</h1>
+
+    <!-- Typewriter / Decryption Subtitle -->
+    <p class="subtitle-line">
+      <span id="subtitle-text"></span><span class="cursor-blink" aria-hidden="true"></span>
+    </p>
+
+    <!-- Status Telemetry HUD Pills (Fictional Dummy Values) -->
+    <section class="hud-row" aria-label="Simulated Telemetry">
+      <div class="hud-pill"><span class="hud-key">STATUS:</span><span class="hud-val" id="hud-status">BREACHED</span></div>
+      <div class="hud-pill"><span class="hud-key">FIREWALL:</span><span class="hud-val" id="hud-firewall">OFFLINE</span></div>
+      <div class="hud-pill"><span class="hud-key">INTEGRITY:</span><span class="hud-val" id="hud-integrity">14%</span></div>
+      <div class="hud-pill"><span class="hud-key">NODE:</span><span class="hud-val">SANDBOX-01 (203.0.113.42)</span></div>
+      <div class="hud-pill"><span class="hud-key">UPTIME:</span><span class="hud-val" id="hud-timer">00:00</span></div>
+    </section>
+
+    <!-- Interactive Live Terminal Console -->
+    <section class="terminal-card" aria-label="Interactive Terminal Console">
+      <div class="term-header">
+        <span>// tty0 — interactive breach console</span>
+        <span id="term-state-tag">DEMO_MODE</span>
+      </div>
+      <div class="term-output" id="term-output" role="log" aria-live="polite"></div>
+      <form class="term-input-row" id="term-form" autocomplete="off">
+        <label for="term-input" class="term-prompt">guest@sandbox:~$</label>
+        <input
+          type="text"
+          id="term-input"
+          class="term-input"
+          placeholder="type 'help', 'glitch', 'theme green', 'restore'..."
+          spellcheck="false"
+        />
+      </form>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="footer-note">
+      HARMLESS UI SIMULATION // PRESS 'HELP' IN TERMINAL
+    </footer>
+  </main>
+
+  <!-- Cinematic Restored / Reboot Overlay -->
+  <section class="restored-overlay" id="restored-overlay" aria-live="polite">
+    <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4 border border-emerald-400/50 bg-emerald-500/10 shadow-[0_0_28px_rgba(0,255,136,0.35)]">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+    </div>
+    <h2 class="text-2xl sm:text-4xl font-bold tracking-wider text-emerald-400" style="font-family: var(--font-display);" id="restored-title">
+      DECRYPTING SYSTEM...
+    </h2>
+    <p class="mt-2 text-xs sm:text-sm tracking-widest text-emerald-200/80" id="restored-sub">
+      RESTORING SANDBOX-01 INTEGRITY
+    </p>
+    <div class="decrypt-wave">
+      <div class="decrypt-wave-bar" id="decrypt-bar"></div>
+    </div>
+    <button
+      type="button"
+      id="btn-rebreach"
+      class="mt-4 px-5 py-2.5 rounded-lg text-xs font-bold tracking-widest uppercase border border-emerald-400/60 text-emerald-300 bg-emerald-500/10 hover:bg-emerald-400 hover:text-black transition cursor-pointer"
+    >
+      Re-Trigger Breach Demo
+    </button>
+  </section>
+
+  <!-- Customize Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-sm font-bold tracking-widest uppercase" style="color: var(--accent);">
+          Customize Simulation
+        </h3>
+        <button type="button" id="btn-close-modal" class="text-xs px-2 py-1 rounded border border-white/15 text-gray-300 hover:text-white cursor-pointer">
+          ESC
+        </button>
+      </div>
+
+      <form id="customize-form" class="space-y-3">
+        <div>
+          <label for="opt-headline" class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">
+            Main Headline (English / မြန်မာ)
+          </label>
+          <input type="text" id="opt-headline" class="modal-input" maxlength="80" />
+        </div>
+
+        <div>
+          <label for="opt-subtitle" class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">
+            Subtitle Message
+          </label>
+          <input type="text" id="opt-subtitle" class="modal-input" maxlength="110" />
+        </div>
+
+        <div>
+          <label for="opt-badge" class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">
+            Corner Badge Text
+          </label>
+          <input type="text" id="opt-badge" class="modal-input" maxlength="40" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1.5">
+            Mode State
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="mode-breach-btn" class="py-2 rounded-lg text-xs font-bold border border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)] cursor-pointer">
+              BREACHED
+            </button>
+            <button type="button" id="mode-restore-btn" class="py-2 rounded-lg text-xs font-bold border border-white/15 text-gray-300 hover:border-emerald-400 hover:text-emerald-400 cursor-pointer">
+              RESTORED
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-reset-defaults" class="px-3 py-2 rounded-lg text-xs border border-white/15 text-gray-400 hover:text-white cursor-pointer">
+            Reset
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer" style="background: var(--accent); color: #040605;">
+            Apply
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <main class="shell-frame">
-    <!-- Top Terminal Control Bar -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="win-dots" aria-hidden="true">
-          <span class="win-dot dot-r"></span>
-          <span class="win-dot dot-y"></span>
-          <span class="win-dot dot-g"></span>
-        </div>
-        <span class="prompt-path">root@tonystark:~/profile$</span>
-      </div>
-      <div class="topbar-right">
-        <span class="clock-pill">
-          <span class="live-dot"></span>
-          <span id="bkk-clock">--:--:-- ICT</span>
-        </span>
-        <button type="button" class="hud-btn" id="matrix-toggle">MATRIX: ON</button>
-        <button type="button" class="hud-btn" id="theme-toggle">THEME: GREEN</button>
-      </div>
-    </header>
+  <script>
+    (function () {
+      // ===== State & Config =====
+      const THEMES = {
+        red: { label: 'RED', color: '#ff2a4b' },
+        green: { label: 'GREEN', color: '#00ff88' },
+        amber: { label: 'AMBER', color: '#ffb000' }
+      };
+      const THEME_ORDER = ['red', 'green', 'amber'];
 
-    <!-- Hero Profile Card -->
-    <section class="hero">
-      <span class="hud-tag hud-tl">SYS // 2026.12</span>
-      <span class="hud-tag hud-tr">STATUS: ONLINE</span>
-      <span class="hud-tag hud-bl">LOC: 13.7563° N, 100.5018° E</span>
-      <span class="hud-tag hud-br">NODE: BKK_TH</span>
+      let currentTheme = 'red';
+      let matrixSpeedMultiplier = 1;
+      let audioEnabled = false;
+      let audioCtx = null;
+      let droneOsc = null;
+      let droneGain = null;
+      let secondsElapsed = 0;
 
-      <div class="avatar-hud">
-        <div class="reticle-outer"></div>
-        <div class="reticle-arc"></div>
-        <div class="avatar-circle">
-          <img src="avatar.jpg" alt="Tony Profile Photo" id="avatar-img" />
-          <div class="avatar-fallback" id="avatar-fallback">T</div>
-          <div class="avatar-scan"></div>
-        </div>
-        <span class="avatar-status-badge">ID: TONY</span>
-      </div>
+      const DEFAULTS = {
+        headline: 'SYSTEM COMPROMISED',
+        subtitle: 'ACCESS OVERRIDDEN // VISUAL SIMULATION MODE',
+        badge: 'SIMULATION // DEMO_NODE'
+      };
 
-      <div class="kicker">&gt; whoami // tonystark.burmanext.asia</div>
-      <h1 class="glitch" id="hero-name" data-text="TONY">TONY</h1>
-      <div class="type-line"><span id="typed-role"></span><span class="cursor"></span></div>
-      <p class="bio">
-        Operating out of Bangkok, Thailand — running daily workflows at 99 Restaurant while building full-stack web apps, automation bots, and business tech systems.
-      </p>
-    </section>
+      let activeSubtitle = DEFAULTS.subtitle;
 
-    <!-- Interactive Shell Section -->
-    <div class="sec-head">
-      <span>[01] Interactive Shell</span>
-    </div>
+      // ===== DOM Refs =====
+      const root = document.documentElement;
+      const headlineEl = document.getElementById('main-headline');
+      const subtitleEl = document.getElementById('subtitle-text');
+      const badgeEl = document.getElementById('badge-text');
+      const termOutput = document.getElementById('term-output');
+      const termForm = document.getElementById('term-form');
+      const termInput = document.getElementById('term-input');
+      const tearBar = document.getElementById('tear-bar');
+      const integrityEl = document.getElementById('hud-integrity');
+      const timerEl = document.getElementById('hud-timer');
+      const hudStatusEl = document.getElementById('hud-status');
+      const hudFirewallEl = document.getElementById('hud-firewall');
+      const restoredOverlay = document.getElementById('restored-overlay');
+      const restoredTitle = document.getElementById('restored-title');
+      const restoredSub = document.getElementById('restored-sub');
+      const decryptBar = document.getElementById('decrypt-bar');
 
-    <section class="terminal" aria-label="Interactive profile terminal">
-      <div class="term-head">
-        <span>bash — tony@bkk-terminal</span>
-        <span>type "help"</span>
-      </div>
-      <div class="term-body" id="term-output">
-        <div class="term-line">
-          <span class="term-muted">Welcome to Tony's interactive shell. Type</span>
-          <span class="term-cmd">help</span>
-          <span class="term-muted">or</span>
-          <span class="term-cmd">email</span>
-          <span class="term-muted">to send a message.</span>
-        </div>
-      </div>
-      <form class="term-input-row" id="term-form" autocomplete="off">
-        <label for="term-input" class="term-prompt">guest@tony:~$</label>
-        <input type="text" id="term-input" class="term-input" placeholder="enter command (help, whoami, projects, email...)" spellcheck="false" />
-      </form>
-      <div class="quick-cmds">
-        <button type="button" class="chip-cmd" data-cmd="help">help</button>
-        <button type="button" class="chip-cmd" data-cmd="whoami">whoami</button>
-        <button type="button" class="chip-cmd" data-cmd="projects">projects</button>
-        <button type="button" class="chip-cmd" data-cmd="skills">skills</button>
-        <button type="button" class="chip-cmd" data-cmd="contact">contact</button>
-        <button type="button" class="chip-cmd" data-cmd="email">email</button>
-        <button type="button" class="chip-cmd" data-cmd="sudo">sudo</button>
-        <button type="button" class="chip-cmd" data-cmd="clear">clear</button>
-      </div>
-    </section>
+      const btnTheme = document.getElementById('btn-theme');
+      const themeLabel = document.getElementById('theme-label');
+      const btnGlitch = document.getElementById('btn-glitch');
+      const btnAudio = document.getElementById('btn-audio');
+      const audioLabel = document.getElementById('audio-label');
+      const audioIcon = document.getElementById('audio-icon');
+      const btnCustomize = document.getElementById('btn-customize');
+      const btnRebreach = document.getElementById('btn-rebreach');
 
-    <!-- Projects Modules -->
-    <div class="sec-head">
-      <span>[02] Active Modules &amp; Projects</span>
-    </div>
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+      const customizeForm = document.getElementById('customize-form');
+      const optHeadline = document.getElementById('opt-headline');
+      const optSubtitle = document.getElementById('opt-subtitle');
+      const optBadge = document.getElementById('opt-badge');
+      const modeBreachBtn = document.getElementById('mode-breach-btn');
+      const modeRestoreBtn = document.getElementById('mode-restore-btn');
+      const btnResetDefaults = document.getElementById('btn-reset-defaults');
 
-    <section class="grid grid-2">
-      <a href="https://sites.google.com/view/99restaurantbangkok/home" target="_blank" rel="noopener noreferrer" class="mod-card span-2">
-        <div class="mod-top">
-          <span class="mod-id">MOD_01 // OPS</span>
-          <span class="mod-arrow">↗</span>
-        </div>
-        <div class="mod-title">99 Restaurant Bangkok</div>
-        <p class="mod-desc">
-          Operations management, bilingual digital menu systems, Ocha POS &amp; LINE MAN Wongnai delivery workflows for authentic Chinese &amp; Burmese cuisine.
-        </p>
-        <div class="mod-tags">
-          <span class="badge">OCHA POS</span>
-          <span class="badge">DIGITAL MENU</span>
-          <span class="badge">LINE MAN WONGNAI</span>
-        </div>
-      </a>
+      // ===== Safe HTML Escaper =====
+      function esc(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
 
-      <a href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener noreferrer" class="mod-card">
-        <div class="mod-top">
-          <span class="mod-id">MOD_02 // DEV</span>
-          <span class="mod-arrow">↗</span>
-        </div>
-        <div class="mod-title">Web Apps &amp; Bots</div>
-        <p class="mod-desc">
-          Full-stack web apps, Telegram automation bots, Supabase dashboards &amp; P&amp;L analytics trackers.
-        </p>
-        <div class="mod-tags">
-          <span class="badge">FULL-STACK</span>
-          <span class="badge">AUTOMATION</span>
-        </div>
-      </a>
+      // ===== Web Audio API Synthetic SFX (OFF by default) =====
+      function initAudio() {
+        if (audioCtx) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
 
-      <a href="https://burmanext.asia" target="_blank" rel="noopener noreferrer" class="mod-card">
-        <div class="mod-top">
-          <span class="mod-id">MOD_03 // HUB</span>
-          <span class="mod-arrow">↗</span>
-        </div>
-        <div class="mod-title">Burma Next</div>
-        <p class="mod-desc">
-          Digital projects, web solutions &amp; community-focused technology initiatives under burmanext.asia.
-        </p>
-        <div class="mod-tags">
-          <span class="badge">WEB SOLUTIONS</span>
-          <span class="badge">INITIATIVES</span>
-        </div>
-      </a>
-    </section>
+        // Low ambient drone
+        droneOsc = audioCtx.createOscillator();
+        droneGain = audioCtx.createGain();
+        droneOsc.type = 'sawtooth';
+        droneOsc.frequency.value = 54;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 140;
+        droneGain.gain.value = 0;
 
-    <!-- Core Stack Skill Bars -->
-    <div class="sec-head">
-      <span>[03] Stack &amp; Capabilities</span>
-    </div>
+        droneOsc.connect(filter);
+        filter.connect(droneGain);
+        droneGain.connect(audioCtx.destination);
+        droneOsc.start();
+      }
 
-    <section class="skills-box" id="skills-box">
-      <div class="skill-row">
-        <div class="skill-label"><span>B2B Tech BD</span><span class="skill-pct">92%</span></div>
-        <div class="skill-track"><div class="skill-fill" data-level="92"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-label"><span>Restaurant Ops</span><span class="skill-pct">95%</span></div>
-        <div class="skill-track"><div class="skill-fill" data-level="95"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-label"><span>JavaScript / React</span><span class="skill-pct">88%</span></div>
-        <div class="skill-track"><div class="skill-fill" data-level="88"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-label"><span>Node.js / Python</span><span class="skill-pct">84%</span></div>
-        <div class="skill-track"><div class="skill-fill" data-level="84"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-label"><span>Supabase / Databases</span><span class="skill-pct">82%</span></div>
-        <div class="skill-track"><div class="skill-fill" data-level="82"></div></div>
-      </div>
-      <div class="skill-row">
-        <div class="skill-label"><span>Telegram Bots &amp; Cloudflare</span><span class="skill-pct">90%</span></div>
-        <div class="skill-track"><div class="skill-fill" data-level="90"></div></div>
-      </div>
-    </section>
+      function playBeep(freq = 620, duration = 0.04, type = 'square', vol = 0.03) {
+        if (!audioEnabled || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
 
-    <!-- Direct Email Dispatch & Connect Channels -->
-    <div class="sec-head" id="contact">
-      <span>[04] Encrypted Channels // Direct Transmission</span>
-    </div>
+      function playGlitchNoise() {
+        if (!audioEnabled || !audioCtx) return;
+        try {
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.25);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (Math.random() > 0.7 ? 1 : 0.2);
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+          src.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      }
 
-    <section class="grid grid-2 connect-grid">
-      <a href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener noreferrer" class="mod-card connect-card">
-        <div class="connect-info">
-          <div class="connect-label">GitHub Repository</div>
-          <div class="connect-val">@ulwinmoeoo</div>
-        </div>
-        <span class="mod-arrow">↗</span>
-      </a>
+      function toggleAudio() {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) {
+          initAudio();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          if (droneGain && audioCtx) droneGain.gain.setTargetAtTime(0.028, audioCtx.currentTime, 0.2);
+          btnAudio.classList.add('active');
+          audioLabel.textContent = 'SFX: ON';
+          audioIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+          playBeep(880, 0.08, 'sine', 0.04);
+          logLine('<span class="tag-info">[AUDIO]</span> Synthetic Web Audio FX enabled.');
+        } else {
+          if (droneGain && audioCtx) droneGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.15);
+          btnAudio.classList.remove('active');
+          audioLabel.textContent = 'SFX: OFF';
+          audioIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+        }
+      }
 
-      <div class="mod-card connect-card">
-        <div class="connect-info">
-          <div class="connect-label">Direct Email</div>
-          <a href="mailto:tony@burmanext.asia" class="connect-val">tony@burmanext.asia</a>
-        </div>
-        <button type="button" class="copy-btn" id="copy-email">COPY</button>
-      </div>
-    </section>
+      // ===== Theme Management =====
+      function setTheme(name) {
+        if (!THEMES[name]) return false;
+        currentTheme = name;
+        root.setAttribute('data-theme', name);
+        themeLabel.textContent = THEMES[name].label;
+        playBeep(520, 0.06, 'triangle', 0.04);
+        return true;
+      }
 
-    <section class="dispatch-panel" aria-label="Direct email form">
-      <div class="term-head">
-        <span>&gt; sendmail --to tony@burmanext.asia</span>
-        <span class="dispatch-badge">HTTPS RELAY</span>
-      </div>
+      function cycleTheme() {
+        const nextIdx = (THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length;
+        const next = THEME_ORDER[nextIdx];
+        setTheme(next);
+        logLine(`<span class="tag-info">[THEME]</span> Switched accent profile to <strong>${next.toUpperCase()}</strong>.`);
+      }
 
-      <form id="contact-form" class="dispatch-form" action="https://formsubmit.co/tony@burmanext.asia" method="POST">
-        <!-- Fallback hidden fields if JavaScript is disabled -->
-        <input type="hidden" name="_subject" value="New message from tonystark.burmanext.asia" />
-        <input type="hidden" name="_template" value="table" />
-        <!-- Spam honeypot (hidden from humans) -->
-        <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      // ===== Headline & Subtitle Updates =====
+      function updateHeadline(text) {
+        const clean = (text || DEFAULTS.headline).trim();
+        headlineEl.textContent = clean;
+        headlineEl.setAttribute('data-text', clean);
+      }
 
-        <div class="form-row-2">
-          <div class="field-group">
-            <label for="sender-name">&gt; SENDER_NAME *</label>
-            <input type="text" id="sender-name" name="name" placeholder="Your name" required maxlength="100" />
-          </div>
-          <div class="field-group">
-            <label for="sender-email">&gt; REPLY_TO_EMAIL *</label>
-            <input type="email" id="sender-email" name="email" placeholder="you@example.com" required maxlength="150" />
-          </div>
-        </div>
+      let typeTimer = null;
+      function typeSubtitle(text) {
+        activeSubtitle = text || DEFAULTS.subtitle;
+        clearInterval(typeTimer);
+        subtitleEl.textContent = '';
+        let i = 0;
+        typeTimer = setInterval(() => {
+          subtitleEl.textContent += activeSubtitle.charAt(i);
+          i++;
+          if (i >= activeSubtitle.length) clearInterval(typeTimer);
+        }, 34);
+      }
 
-        <div class="field-group">
-          <label for="msg-subject">&gt; SUBJECT</label>
-          <input type="text" id="msg-subject" name="subject" placeholder="Project inquiry, collaboration, hello..." maxlength="150" />
-        </div>
+      // ===== Terminal Logging =====
+      function logLine(html) {
+        const div = document.createElement('div');
+        div.className = 'log-line';
+        div.innerHTML = html;
+        termOutput.appendChild(div);
+        termOutput.scrollTop = termOutput.scrollHeight;
+      }
 
-        <div class="field-group">
-          <label for="msg-body">&gt; MESSAGE_PAYLOAD *</label>
-          <textarea id="msg-body" name="message" rows="4" placeholder="Type your message here — sent directly to tony@burmanext.asia..." required maxlength="3000"></textarea>
-        </div>
+      const initialLogs = [
+        '<span class="tag-ok">[OK]</span> loading crt_overlay.shader',
+        '<span class="tag-ok">[OK]</span> initializing matrix_rain.canvas (theme_reactive)',
+        '<span class="tag-warn">[WARN]</span> handshake timeout on demo_node_04 (203.0.113.42)',
+        '<span class="tag-err">[ALERT]</span> simulated perimeter breach visual active',
+        '<span class="tag-info">[INFO]</span> harmless UI demo — type <strong>help</strong> for commands'
+      ];
 
-        <div class="form-actions">
-          <button type="submit" class="send-btn" id="send-btn">
-            <span class="send-label">[ SEND TRANSMISSION ]</span>
-          </button>
-          <a href="mailto:tony@burmanext.asia" class="mailto-fallback">or open mail app ↗</a>
-        </div>
+      initialLogs.forEach((line, idx) => {
+        setTimeout(() => {
+          logLine(line);
+        }, idx * 280);
+      });
 
-        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
-      </form>
-    </section>
+      // ===== Glitch Burst =====
+      let glitchTimeout = null;
+      function triggerGlitchBurst(duration = 1800) {
+        document.body.classList.add('glitch-burst');
+        matrixSpeedMultiplier = 3.2;
+        playGlitchNoise();
+        triggerTear();
+        clearTimeout(glitchTimeout);
+        glitchTimeout = setTimeout(() => {
+          document.body.classList.remove('glitch-burst');
+          matrixSpeedMultiplier = 1;
+        }, duration);
+      }
 
-    <footer>
-      <span>&gt; © 2026 TONY // <a href="https://tonystark.burmanext.asia">tonystark.burmanext.asia</a></span>
-      <span>HOST: <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a> • SSL: ACTIVE</span>
-    </footer>
-  </main>
+      function triggerTear() {
+        tearBar.classList.remove('active');
+        void tearBar.offsetWidth;
+        tearBar.classList.add('active');
+      }
+
+      // Periodic subtle tear sweep
+      setInterval(() => {
+        if (!restoredOverlay.classList.contains('visible') && Math.random() > 0.45) {
+          triggerTear();
+        }
+      }, 4200);
+
+      // ===== Restore / Reboot Sequence =====
+      function runRestoreSequence() {
+        setTheme('green');
+        restoredTitle.textContent = 'DECRYPTING SYSTEM...';
+        restoredSub.textContent = 'RESTORING SANDBOX-01 INTEGRITY';
+        decryptBar.style.width = '0%';
+        restoredOverlay.classList.add('visible');
+        playBeep(440, 0.12, 'sine', 0.04);
+
+        setTimeout(() => {
+          decryptBar.style.width = '100%';
+        }, 60);
+
+        setTimeout(() => {
+          restoredTitle.textContent = 'SYSTEM RESTORED // DEMO COMPLETE';
+          restoredSub.textContent = 'ALL SIMULATED MODULES NOMINAL • INTEGRITY 100%';
+          hudStatusEl.textContent = 'NOMINAL';
+          hudFirewallEl.textContent = 'ACTIVE';
+          integrityEl.textContent = '100%';
+          playBeep(780, 0.16, 'sine', 0.045);
+        }, 1700);
+      }
+
+      function reTriggerBreach() {
+        restoredOverlay.classList.remove('visible');
+        hudStatusEl.textContent = 'BREACHED';
+        hudFirewallEl.textContent = 'OFFLINE';
+        setTheme('red');
+        triggerGlitchBurst(900);
+        logLine('<span class="tag-err">[BREACH]</span> Re-initialized visual breach simulation.');
+      }
+
+      // ===== Terminal Commands =====
+      function handleCommand(raw) {
+        const trimmed = raw.trim();
+        if (!trimmed) return;
+        logLine(`<span style="color:var(--accent)">guest@sandbox:~$</span> ${esc(trimmed)}`);
+        playBeep(740, 0.03, 'square', 0.025);
+
+        const parts = trimmed.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const argStr = trimmed.slice(cmd.length).trim();
+
+        switch (cmd) {
+          case 'help':
+            logLine('<span class="tag-info">[COMMANDS]</span> help, status, glitch, theme &lt;red|green|amber&gt;, message &lt;text&gt;, restore, reboot, clear');
+            break;
+          case 'status':
+            logLine('<span class="tag-info">[DIAG]</span> NODE: SANDBOX-01 | IP: 203.0.113.42 (fictional)');
+            logLine('INTEGRITY  [██░░░░░░░░] ' + integrityEl.textContent);
+            logLine('FIREWALL   [░░░░░░░░░░] ' + hudFirewallEl.textContent);
+            logLine('SIM_LOAD   [███████░░░] 72%');
+            break;
+          case 'glitch':
+            logLine('<span class="tag-warn">[FX]</span> Injecting 1.8s chromatic glitch surge...');
+            triggerGlitchBurst(1800);
+            break;
+          case 'theme': {
+            const target = argStr.toLowerCase();
+            if (setTheme(target)) {
+              logLine(`<span class="tag-ok">[OK]</span> Theme set to <strong>${target.toUpperCase()}</strong>.`);
+            } else {
+              logLine('<span class="tag-err">[ERR]</span> Usage: theme red | theme green | theme amber');
+            }
+            break;
+          }
+          case 'message':
+            if (!argStr) {
+              logLine('<span class="tag-err">[ERR]</span> Usage: message &lt;your custom English or Burmese text&gt;');
+            } else {
+              updateHeadline(argStr);
+              logLine(`<span class="tag-ok">[OK]</span> Headline updated to: ${esc(argStr)}`);
+            }
+            break;
+          case 'restore':
+          case 'reboot':
+            logLine('<span class="tag-ok">[EXEC]</span> Running decryption &amp; reboot sequence...');
+            setTimeout(runRestoreSequence, 300);
+            break;
+          case 'clear':
+            termOutput.innerHTML = '';
+            break;
+          default:
+            logLine(`<span class="tag-err">[ERR]</span> Unknown command: ${esc(cmd)}. Type <strong>help</strong>.`);
+        }
+      }
+
+      termForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleCommand(termInput.value);
+        termInput.value = '';
+      });
+
+      termInput.addEventListener('keydown', (e) => {
+        if (audioEnabled && e.key.length === 1) {
+          playBeep(320 + Math.random() * 200, 0.018, 'square', 0.015);
+        }
+      });
+
+      // ===== Telemetry Timers =====
+      setInterval(() => {
+        secondsElapsed++;
+        const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+        const secs = String(secondsElapsed % 60).padStart(2, '0');
+        timerEl.textContent = `${mins}:${secs}`;
+      }, 1000);
+
+      setInterval(() => {
+        if (restoredOverlay.classList.contains('visible')) return;
+        const pct = Math.floor(Math.random() * 10) + 9; // 9% to 18%
+        integrityEl.textContent = `${pct}%`;
+      }, 2200);
+
+      // ===== Customize Modal =====
+      function openModal() {
+        optHeadline.value = headlineEl.textContent;
+        optSubtitle.value = activeSubtitle;
+        optBadge.value = badgeEl.textContent;
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      btnCustomize.addEventListener('click', openModal);
+      btnCloseModal.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) {
+          closeModal();
+        }
+      });
+
+      customizeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        updateHeadline(optHeadline.value.trim() || DEFAULTS.headline);
+        typeSubtitle(optSubtitle.value.trim() || DEFAULTS.subtitle);
+        badgeEl.textContent = optBadge.value.trim() || DEFAULTS.badge;
+        closeModal();
+        logLine('<span class="tag-ok">[OK]</span> Custom display parameters applied.');
+      });
+
+      modeBreachBtn.addEventListener('click', () => {
+        closeModal();
+        reTriggerBreach();
+      });
+
+      modeRestoreBtn.addEventListener('click', () => {
+        closeModal();
+        runRestoreSequence();
+      });
+
+      btnResetDefaults.addEventListener('click', () => {
+        optHeadline.value = DEFAULTS.headline;
+        optSubtitle.value = DEFAULTS.subtitle;
+        optBadge.value = DEFAULTS.badge;
+      });
+
+      // ===== Wire Floating Controls =====
+      btnTheme.addEventListener('click', cycleTheme);
+      btnGlitch.addEventListener('click', () => {
+        triggerGlitchBurst(1800);
+        logLine('<span class="tag-warn">[FX]</span> Manual glitch burst triggered.');
+      });
+      btnAudio.addEventListener('click', toggleAudio);
+      btnRebreach.addEventListener('click', reTriggerBreach);
+
+      // ===== Matrix Rain Canvas =====
+      const canvas = document.getElementById('matrix-canvas');
+      const ctx = canvas.getContext('2d');
+      const glyphs = '0123456789ABCDEFアイウエオカキクケコサシスセソタチツテト#$%*+-<>=';
+      const fontSize = 14;
+      let width = 0, height = 0, drops = [];
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const cols = Math.floor(width / fontSize);
+        drops = Array.from({ length: cols }, () => Math.random() * -40);
+      }
+
+      function drawMatrix() {
+        ctx.fillStyle = 'rgba(4, 6, 5, 0.085)';
+        ctx.fillRect(0, 0, width, height);
+
+        const activeColor = THEMES[currentTheme].color;
+        ctx.fillStyle = activeColor;
+        ctx.font = `${fontSize}px monospace`;
+
+        for (let i = 0; i < drops.length; i++) {
+          const ch = glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+          const x = i * fontSize;
+          const y = Math.floor(drops[i]) * fontSize;
+          ctx.fillText(ch, x, y);
+
+          if (y > height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i] += 0.55 * matrixSpeedMultiplier;
+        }
+        requestAnimationFrame(drawMatrix);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Start on load
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        drawMatrix();
+        typeSubtitle(DEFAULTS.subtitle);
+      });
+    })();
+  </script>
 </body>
 </html>
