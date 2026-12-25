@@ -14,13 +14,13 @@
   const tabs = names.map((n) => $(`t-${n}`));
   let show = () => {}; // set by the scene once it is running
 
-  /* Nay, the assistant: a line for each tab, typed out while the wave moves */
+  /* Tony's greeting: a line for each tab, typed out while the wave moves */
   const zone = { timeZone: 'Asia/Bangkok' };
   const hour = () => +new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', hourCycle: 'h23' }).format(new Date());
   const LINES = {
-    tony: () => `${hour() < 5 ? 'You are up late' : hour() < 12 ? 'Good morning' : hour() < 18 ? 'Good afternoon' : 'Good evening'}. I am Nay. Tap a tab, or tap the suit.`,
-    web: () => 'Five windows open. Tony builds both sides of every one.',
-    bots: () => 'My small cousins. They take the work you are tired of repeating.',
+    tony: () => `${hour() < 5 ? 'You are up late' : hour() < 12 ? 'Good morning' : hour() < 18 ? 'Good afternoon' : 'Good evening'}. I am Tony. Tap a tab, or tap the suit.`,
+    web: () => 'Five windows open. I build both sides of every one.',
+    bots: () => 'My small helpers. They take the work you are tired of repeating.',
     ops: () => 'These bars are only for show. The real ones run in the shop.',
   };
   let voice = 0, typing = 0;
@@ -347,7 +347,7 @@
     }
     function wake() { if (!loop && !document.hidden) loop = requestAnimationFrame(frame); }
 
-    /* Backdrop: smoke, a scalloped lotus dial and Nay's voice line, drawn in one shader */
+    /* Backdrop: smoke, a scalloped lotus dial and the voice line, drawn in one shader */
     let calmVoice = 0;
     const back = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
       uniforms: { time: { value: 0 }, voice: { value: 0 }, power: { value: 0 }, tint: { value: new T.Color() }, box: { value: new T.Vector2(1, 1) }, heart: { value: new T.Vector2() } },
