@@ -1,23 +1,47 @@
-// Tabs, contact and the 3D pieces around the portrait. Needs three.min.js (r158) loaded first.
+// Tabs, contact and the 3D pieces around the portrait. Needs three.min.js (r158) and suit.js loaded first.
 {
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const MODES = {
-    tony: { bg: '#ff5f3f', title: 'Founder and full-stack builder, Bangkok', text: 'Building web apps, automation bots, and real-world digital ops systems.', link: ['See my GitHub', 'https://github.com/ulwinmoeoo'] },
-    web: { bg: '#43b2ff', title: 'Web apps', text: 'The screens people touch and the servers behind them, built end to end.', link: ['Open Burma Next', 'https://burmanext.asia'] },
-    bots: { bg: '#ffcb1f', title: 'Automation bots', text: 'Telegram bots and scripts that take over the work nobody wants to repeat.', link: ['See the code', 'https://github.com/ulwinmoeoo'] },
-    ops: { bg: '#ff86c3', title: 'Operations systems', text: 'Point of sale and back office, made for the pace of a real restaurant.', link: ['Visit 99 Restaurant', 'https://sites.google.com/view/99restaurantbangkok/home'] },
+    tony: { glow: '#62f5c4', title: 'Founder and full\u2060-\u2060stack builder, Bangkok', text: 'Building web apps, automation bots, and real\u2060-\u2060world digital ops systems.', link: ['See my GitHub', 'https://github.com/ulwinmoeoo'] },
+    web: { glow: '#6cc8ff', title: 'Web apps', text: 'The screens people touch and the servers behind them, built end to end.', link: ['Open Burma Next', 'https://burmanext.asia'] },
+    bots: { glow: '#ffd84a', title: 'Automation bots', text: 'Telegram bots and scripts that take over the work nobody wants to repeat.', link: ['See the code', 'https://github.com/ulwinmoeoo'] },
+    ops: { glow: '#ff9ad2', title: 'Operations systems', text: 'Point of sale and back office, made for the pace of a real restaurant.', link: ['Visit 99 Restaurant', 'https://sites.google.com/view/99restaurantbangkok/home'] },
   };
   const names = Object.keys(MODES);
   const tabs = names.map((n) => $(`t-${n}`));
   let show = () => {}; // set by the scene once it is running
 
+  /* Nay, the assistant: a line for each tab, typed out while the wave moves */
+  const zone = { timeZone: 'Asia/Bangkok' };
+  const hour = () => +new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', hourCycle: 'h23' }).format(new Date());
+  const LINES = {
+    tony: () => `${hour() < 5 ? 'You are up late' : hour() < 12 ? 'Good morning' : hour() < 18 ? 'Good afternoon' : 'Good evening'}. I am Nay. Tap a tab, or tap the lion suit.`,
+    web: () => 'Five windows open. Tony builds both sides of every one.',
+    bots: () => 'My small cousins. They take the work you are tired of repeating.',
+    ops: () => 'These bars are only for show. The real ones run in the shop.',
+  };
+  let voice = 0, typing = 0;
+  function say(line) {
+    clearInterval(typing);
+    if (calm.matches) { $('say').textContent = line; return; }
+    let n = 0;
+    voice = 1;
+    typing = setInterval(() => {
+      $('say').textContent = line.slice(0, (n += 1));
+      if (n >= line.length) { clearInterval(typing); voice = 0; }
+    }, 24);
+  }
+  const face = new Intl.DateTimeFormat('en-GB', { ...zone, weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const tell = () => { $('clock').textContent = `${face.format(new Date())}, Bangkok`; };
+  tell();
+  setInterval(tell, 10000);
+
   function select(name, focus) {
     const m = MODES[name];
     root.dataset.mode = name;
-    document.querySelector('meta[name=theme-color]').content = m.bg;
     $('title').textContent = m.title;
     $('text').textContent = m.text;
     $('link').textContent = m.link[0];
@@ -29,6 +53,7 @@
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
     });
+    say(LINES[name]());
     show(names.indexOf(name));
   }
   tabs.forEach((t, i) => {
@@ -46,6 +71,7 @@
     setTimeout(() => { $('copy').textContent = 'Copy my email'; }, 2000);
   });
 
+  say(LINES.tony());
   try { scene(); } catch (err) { root.classList.remove('gl'); console.warn('3D is off:', err); }
 
   function scene() {
@@ -72,6 +98,9 @@
     const sun = new T.DirectionalLight('#ffffff', 1.4);
     sun.position.set(-3, 6, 5);
     world.add(sun);
+
+    const suit = buildSuit(T);
+    world.add(suit.group);
 
     // The portrait stands inside the scene, so pieces pass in front and behind
     const TALL = 3.4;
@@ -113,26 +142,28 @@
     world.add(rig);
 
     /* Four arrangements of the same blocks. R is the orbit radius. */
-    const INK = '#26101f', PAPER = '#fffaf0', TOMATO = '#ff4b2b', SUN = '#ffc400', SKY = '#1f8fff', PINK = '#ff5fae', MINT = '#12c48b';
+    const JADE = '#23c79c', CORAL = '#ff6a4d', TIP = 0.34; // TIP: front of the orbit dips below the face
+    const INK = '#1a1140', PAPER = '#fffaf0', TOMATO = '#ff4b2b', SUN = '#ffc400', SKY = '#1f8fff', PINK = '#ff5fae', MINT = '#12c48b';
     const Y = new T.Vector3(0, 1, 0);
-    const make = () => Array.from({ length: N }, () => ({ p: new T.Vector3(), q: new T.Quaternion(), s: new T.Vector3(), c: new T.Color(), tilt: null, way: 1, bob: 0, col: -1, row: 0 }));
+    const make = () => Array.from({ length: N }, () => ({ p: new T.Vector3(), q: new T.Quaternion(), s: new T.Vector3(), c: new T.Color(), tilt: null, shift: false, way: 1, bob: 0, col: -1, row: 0 }));
 
-    function rings(R) {
+    // A halo of light ticks that stands behind the suit
+    function halo(R) {
       const set = make();
-      const tilts = [0, 0.62, -0.62].map((z) => new T.Quaternion().setFromEuler(new T.Euler(0, 0, z)));
-      const radius = [1.02, 0.9, 0.78], count = [200, 190, 170], paint = [[PAPER, PAPER, SUN], [INK, INK, PAPER], [SUN, SKY, SUN]];
+      const flat = new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2 - TIP, 0, 0));
+      const radius = [1.0, 0.89, 0.8], count = [240, 180, 140];
       let i = 0;
       for (let k = 0; k < 3; k++) {
         for (let j = 0; j < count[k]; j++, i++) {
-          const o = set[i], per = count[k] / 2, a = (Math.floor(j / 2) / per) * Math.PI * 2;
-          const r = R * radius[k], arc = (Math.PI * 2 * r) / per;
-          o.p.set(Math.sin(a) * r, (j % 2 ? 1 : -1) * 0.062, Math.cos(a) * r);
+          const o = set[i], a = (j / count[k]) * Math.PI * 2, r = R * radius[k];
+          const big = j % (k ? 10 : 20) === 0, gap = k === 1 && j % 45 > 32;
+          o.p.set(Math.sin(a) * r, 0, Math.cos(a) * r);
           o.q.setFromAxisAngle(Y, a);
-          const tall = Math.floor(j / 2) % 5 === 0 ? 1.7 : 1;
-          o.s.set(arc * 0.86, 0.11, 0.1 * tall);
-          o.c.set(paint[k][Math.floor(j / 2) % 5 === 0 ? 2 : j % 2]);
-          o.tilt = tilts[k];
-          o.way = k === 1 ? -1 : 1;
+          o.s.set(k === 2 ? 0.075 : 0.022, 0.03, big ? 0.17 : k === 2 ? 0.03 : 0.085).multiplyScalar(gap ? 0 : 1);
+          o.c.set(k === 1 ? JADE : big ? CORAL : PAPER);
+          o.tilt = flat;
+          o.shift = true;
+          o.way = [0.35, -0.6, 0.9][k];
         }
       }
       return set;
@@ -207,6 +238,7 @@
     now3.forEach((o, i) => { o.p.copy(out[i]).multiplyScalar(1.7); o.c.set(i % 3 ? PAPER : INK); });
 
     let sets = [], mode = 0, since = 0, born = 0, spin = 0.4, push = 0, burst = -1, last = 0, loop = 0, tallView = false;
+    const look = { x: 0, y: 0 }, tint = new T.Color(MODES.tony.glow), aim = new T.Color();
     const spinQ = new T.Quaternion(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(), M = new T.Matrix4();
     const clamp = (v) => Math.min(1, Math.max(0, v));
 
@@ -222,13 +254,13 @@
       tallView = matchMedia('(max-aspect-ratio: 1/1)').matches;
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.setSize(W, H, false);
-      const view = TALL / (tallView ? 0.68 : 0.88);
+      const view = TALL / (tallView ? 0.565 : 0.62);
       camera.aspect = W / H;
       const far = view / 2 / Math.tan((camera.fov * Math.PI) / 360);
       camera.position.set(0, -TALL / 2 + view / 2, far);
       camera.updateProjectionMatrix();
       const R = Math.min(2.5, Math.max(1.3, ((view * W) / H) * 0.41));
-      sets = [rings(R), screens(R), robots(R), bars(R)];
+      sets = [halo(Math.min(1.95, R * 1.02)), screens(R), robots(R), bars(R)];
       leave();
     }
 
@@ -252,6 +284,7 @@
         p.copy(o.p).applyQuaternion(spinQ);
         q.multiplyQuaternions(spinQ, o.q);
         if (o.tilt) { p.applyQuaternion(o.tilt); q.premultiply(o.tilt); }
+        if (o.shift) { p.y += tallView ? 0.95 : 1.3; p.z -= 2.1; }
         s.copy(o.s);
         if (o.bob && !still) p.y += Math.sin(t * 0.0016 + o.bob * 1.9) * 0.07;
         if (o.col >= 0) {
@@ -278,12 +311,56 @@
       }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.instanceColor.needsUpdate = true;
-      rig.rotation.x = 0.34; // front of the orbit dips below the face, back rises behind the head
-      rig.position.y = tallView ? -0.1 : 0;
+      rig.rotation.x = TIP;
+      rig.position.y = -0.1;
+      const lit = tint.lerp(aim.set(MODES[names[mode]].glow), still ? 1 : 1 - Math.exp(-dt * 5));
+      suit.update({ t: still ? 0 : t, age: still ? 9 : (t - born) / 1000, look, glow: lit, open: blow, back: mode ? 1 : 0, dt, voice });
+      drawHud(still ? 0 : t, lit);
       renderer.render(world, camera);
       if (!still) wake();
     }
     function wake() { if (!loop && !document.hidden) loop = requestAnimationFrame(frame); }
+
+    /* Flat drawing behind everything: a lotus of petals and Nay's voice wave */
+    const hud = $('hud'), ink = hud.getContext('2d');
+    let calmVoice = 0;
+    function drawHud(t, light) {
+      const W = stage.clientWidth, H = stage.clientHeight, d = Math.min(devicePixelRatio || 1, 1.5);
+      if (hud.width !== Math.round(W * d) || hud.height !== Math.round(H * d)) { hud.width = Math.round(W * d); hud.height = Math.round(H * d); }
+      ink.setTransform(d, 0, 0, d, 0, 0);
+      ink.clearRect(0, 0, W, H);
+      const color = `#${light.getHexString()}`, cx = W / 2, cy = H * 0.42, big = Math.max(W, H) * 0.62;
+      ink.strokeStyle = color;
+      ink.lineWidth = 1;
+      for (let ring = 0; ring < 4; ring++) {
+        const n = 12 + ring * 4, r1 = big * (0.34 + ring * 0.19), r0 = r1 * 0.72, turn = t * 0.00004 * (ring % 2 ? -1 : 1) + ring * 0.2, half = (Math.PI / n) * 0.92;
+        ink.globalAlpha = 0.34 - ring * 0.06;
+        ink.beginPath();
+        for (let i = 0; i < n; i++) {
+          const a = turn + (i / n) * Math.PI * 2, at = (ang, r) => [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+          ink.moveTo(...at(a, r0));
+          ink.quadraticCurveTo(...at(a - half * 1.7, r0 + (r1 - r0) * 0.55), ...at(a, r1));
+          ink.quadraticCurveTo(...at(a + half * 1.7, r0 + (r1 - r0) * 0.55), ...at(a, r0));
+        }
+        ink.stroke();
+      }
+      calmVoice += ((voice ? 1 : 0.16) - calmVoice) * 0.12;
+      ink.lineWidth = 2;
+      for (let k = 0; k < 3; k++) {
+        ink.globalAlpha = 0.75 - k * 0.24;
+        ink.beginPath();
+        for (let x = 0; x <= W; x += 5) {
+          const u = x / W, fade = Math.sin(u * Math.PI);
+          const y = H * 0.76 + fade * calmVoice * H * 0.085 * Math.sin(u * (19 + k * 7) + t * (0.006 + k * 0.002)) * (0.55 + 0.45 * Math.sin(u * 41 - t * 0.009));
+          ink[x ? 'lineTo' : 'moveTo'](x, y);
+        }
+        ink.stroke();
+      }
+      ink.globalAlpha = 1;
+    }
+
+    // The lion follows the pointer
+    addEventListener('pointermove', (e) => { look.x = e.clientX / innerWidth - 0.5; look.y = e.clientY / innerHeight - 0.35; }, { passive: true });
 
     // Drag to spin, tap to scatter
     let grab = null;
