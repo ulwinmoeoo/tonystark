@@ -8,7 +8,7 @@
     tony: { glow: '#2ff0b0', title: 'Founder and full\u2060-\u2060stack builder, Bangkok', text: 'Building web apps, automation bots, and real\u2060-\u2060world digital ops systems.', link: ['See my GitHub', 'https://github.com/ulwinmoeoo'] },
     web: { glow: '#45b8ff', title: 'Web apps', text: 'The screens people touch and the servers behind them, built end to end.', link: ['Open Burma Next', 'https://burmanext.asia'] },
     bots: { glow: '#ffb02e', title: 'Automation bots', text: 'Telegram bots and scripts that take over the work nobody wants to repeat.', link: ['See the code', 'https://github.com/ulwinmoeoo'] },
-    ops: { glow: '#b98bff', title: 'Operations systems', text: 'Point of sale and back office, made for the pace of a real restaurant.', link: ['Visit 99 Restaurant', 'https://sites.google.com/view/99restaurantbangkok/home'] },
+    ops: { glow: '#b98bff', title: 'Operations systems', text: 'Point of sale and back office, made for the pace of a real restaurant.', link: ['Open Burma Next', 'https://burmanext.asia'] },
   };
   const names = Object.keys(MODES);
   const tabs = names.map((n) => $(`t-${n}`));
