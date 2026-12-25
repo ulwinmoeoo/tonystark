@@ -5,10 +5,10 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const MODES = {
-    tony: { glow: '#62f5c4', title: 'Founder and full\u2060-\u2060stack builder, Bangkok', text: 'Building web apps, automation bots, and real\u2060-\u2060world digital ops systems.', link: ['See my GitHub', 'https://github.com/ulwinmoeoo'] },
-    web: { glow: '#6cc8ff', title: 'Web apps', text: 'The screens people touch and the servers behind them, built end to end.', link: ['Open Burma Next', 'https://burmanext.asia'] },
-    bots: { glow: '#ffd84a', title: 'Automation bots', text: 'Telegram bots and scripts that take over the work nobody wants to repeat.', link: ['See the code', 'https://github.com/ulwinmoeoo'] },
-    ops: { glow: '#ff9ad2', title: 'Operations systems', text: 'Point of sale and back office, made for the pace of a real restaurant.', link: ['Visit 99 Restaurant', 'https://sites.google.com/view/99restaurantbangkok/home'] },
+    tony: { glow: '#2ff0b0', title: 'Founder and full\u2060-\u2060stack builder, Bangkok', text: 'Building web apps, automation bots, and real\u2060-\u2060world digital ops systems.', link: ['See my GitHub', 'https://github.com/ulwinmoeoo'] },
+    web: { glow: '#45b8ff', title: 'Web apps', text: 'The screens people touch and the servers behind them, built end to end.', link: ['Open Burma Next', 'https://burmanext.asia'] },
+    bots: { glow: '#ffb02e', title: 'Automation bots', text: 'Telegram bots and scripts that take over the work nobody wants to repeat.', link: ['See the code', 'https://github.com/ulwinmoeoo'] },
+    ops: { glow: '#b98bff', title: 'Operations systems', text: 'Point of sale and back office, made for the pace of a real restaurant.', link: ['Visit 99 Restaurant', 'https://sites.google.com/view/99restaurantbangkok/home'] },
   };
   const names = Object.keys(MODES);
   const tabs = names.map((n) => $(`t-${n}`));
@@ -18,7 +18,7 @@
   const zone = { timeZone: 'Asia/Bangkok' };
   const hour = () => +new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', hourCycle: 'h23' }).format(new Date());
   const LINES = {
-    tony: () => `${hour() < 5 ? 'You are up late' : hour() < 12 ? 'Good morning' : hour() < 18 ? 'Good afternoon' : 'Good evening'}. I am Nay. Tap a tab, or tap the lion suit.`,
+    tony: () => `${hour() < 5 ? 'You are up late' : hour() < 12 ? 'Good morning' : hour() < 18 ? 'Good afternoon' : 'Good evening'}. I am Nay. Tap a tab, or tap the suit.`,
     web: () => 'Five windows open. Tony builds both sides of every one.',
     bots: () => 'My small cousins. They take the work you are tired of repeating.',
     ops: () => 'These bars are only for show. The real ones run in the shop.',
@@ -77,27 +77,28 @@
   function scene() {
     const T = window.THREE;
     const canvas = $('scene'), stage = $('stage');
-    const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     const world = new T.Scene();
     const camera = new T.PerspectiveCamera(30, 1, 0.1, 60);
 
-    // Big soft lights for the pieces to reflect
+    // Strip lights in a dark room: long, thin reflections make metal look like metal
     {
       const room = new T.Scene();
-      room.background = new T.Color('#b9a9b4');
-      [[8, 7, 4, 0, 8, 2], [5, 2, 8, -8, 2, 3], [4, 2, 8, 8, 1, 3], [2, 6, 2, 0, 1, 9]].forEach(([power, w, h, x, y, z]) => {
-        const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(power, power, power), side: T.DoubleSide }));
+      room.background = new T.Color('#05080a');
+      [[9, '#ffffff', 5, 0.6, 0, 6, 3], [8, '#d8fff2', 0.5, 9, -6, 1, 3.5], [7, '#cfe4ff', 0.4, 9, 6.5, 1, 2], [5, '#2ff0b0', 0.8, 8, -4, 0, -6], [5, '#7d8cff', 0.8, 8, 4.5, 0, -6], [1.6, '#ffffff', 5, 3, 0, 2, 9], [1.2, '#3a6a60', 9, 3, 0, -6, 1]].forEach(([power, color, w, h, x, y, z]) => {
+        const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(power), side: T.DoubleSide }));
         m.position.set(x, y, z);
         m.lookAt(0, 0, 0);
         room.add(m);
       });
       const pmrem = new T.PMREMGenerator(renderer);
-      world.environment = pmrem.fromScene(room, 0.02).texture;
+      world.environment = pmrem.fromScene(room, 0.008).texture;
       pmrem.dispose();
     }
-    const sun = new T.DirectionalLight('#ffffff', 1.4);
-    sun.position.set(-3, 6, 5);
-    world.add(sun);
+    const rimL = new T.DirectionalLight('#8dffdc', 1.6), rimR = new T.DirectionalLight('#9db4ff', 1.8);
+    rimL.position.set(-5, 3, -3);
+    rimR.position.set(5, 3, -3);
+    world.add(rimL, rimR);
 
     const suit = buildSuit(T);
     world.add(suit.group);
@@ -106,8 +107,9 @@
     const TALL = 3.4;
     const tony = new T.Mesh(
       new T.PlaneGeometry((TALL * 579) / 913, TALL),
-      new T.MeshBasicMaterial({ transparent: true, alphaTest: 0.02, toneMapped: false })
+      new T.MeshBasicMaterial({ transparent: true, alphaTest: 0.3 })
     );
+    tony.renderOrder = 1;
     tony.visible = false;
     world.add(tony);
     new T.TextureLoader().load('tony.webp', (tex) => {
@@ -121,29 +123,32 @@
       wake();
     });
 
-    // One rounded block, drawn 560 times
+    // One block of light, drawn 560 times: bright edges, dim faces
     const N = 560;
-    const block = new T.BoxGeometry(1, 1, 1, 6, 6, 6);
-    {
-      const p = block.attributes.position, n = block.attributes.normal, v = new T.Vector3(), c = new T.Vector3(), r = 0.2;
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i);
-        c.copy(v).clampScalar(-0.5 + r, 0.5 - r);
-        v.sub(c).normalize();
-        n.setXYZ(i, v.x, v.y, v.z);
-        p.setXYZ(i, c.x + v.x * r, c.y + v.y * r, c.z + v.z * r);
-      }
-    }
-    const mesh = new T.InstancedMesh(block, new T.MeshStandardMaterial({ roughness: 0.2, metalness: 0.05, envMapIntensity: 0.75 }), N);
+    const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.ShaderMaterial({
+      uniforms: { tint: { value: new T.Color() } },
+      vertexShader: `varying vec3 vAt; varying vec3 vCol;
+        void main() { vAt = position * 2.0; vCol = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `varying vec3 vAt; varying vec3 vCol; uniform vec3 tint;
+        void main() {
+          vec3 e = smoothstep(0.72, 0.98, abs(vAt));
+          float edge = clamp(e.x * e.y + e.y * e.z + e.z * e.x, 0.0, 1.0);
+          gl_FragColor = vec4(mix(tint, vec3(1.0), vCol.g) * vCol.r * (0.2 + edge * 1.1), 0.82);
+        }`,
+      transparent: true, premultipliedAlpha: true, // see-through solids, so shapes stay readable
+    }), N);
     mesh.frustumCulled = false;
+    mesh.renderOrder = 2;
     mesh.setColorAt(0, new T.Color());
     const rig = new T.Group();
     rig.add(mesh);
     world.add(rig);
 
     /* Four arrangements of the same blocks. R is the orbit radius. */
-    const JADE = '#23c79c', CORAL = '#ff6a4d', TIP = 0.34; // TIP: front of the orbit dips below the face
-    const INK = '#1a1140', PAPER = '#fffaf0', TOMATO = '#ff4b2b', SUN = '#ffc400', SKY = '#1f8fff', PINK = '#ff5fae', MINT = '#12c48b';
+    const TIP = 0.34; // front of the orbit dips below the face
+    // Each shade is [brightness, how white]
+    const INK = [0.1, 0], DIM = [0.32, 0], MID = [0.5, 0], BRIGHT = [0.95, 0.1], HOT = [1.3, 0.4];
+    const shade = (o, [b, w]) => o.c.setRGB(b, w, 0);
     const Y = new T.Vector3(0, 1, 0);
     const make = () => Array.from({ length: N }, () => ({ p: new T.Vector3(), q: new T.Quaternion(), s: new T.Vector3(), c: new T.Color(), tilt: null, shift: false, way: 1, bob: 0, col: -1, row: 0 }));
 
@@ -160,7 +165,7 @@
           o.p.set(Math.sin(a) * r, 0, Math.cos(a) * r);
           o.q.setFromAxisAngle(Y, a);
           o.s.set(k === 2 ? 0.075 : 0.022, 0.03, big ? 0.17 : k === 2 ? 0.03 : 0.085).multiplyScalar(gap ? 0 : 1);
-          o.c.set(k === 1 ? JADE : big ? CORAL : PAPER);
+          shade(o, big ? HOT : k === 1 ? MID : BRIGHT);
           o.tilt = flat;
           o.shift = true;
           o.way = [0.35, -0.6, 0.9][k];
@@ -173,11 +178,11 @@
       const set = make();
       const cols = 14, rows = 8, size = Math.min(0.125, R * 0.062);
       const art = [
-        (x, y) => (y > 4 ? (x < 8 ? PAPER : SUN) : x % 5 === 4 ? PAPER : TOMATO),
-        (x, y) => (x < 3 ? INK : y - 1 < [3, 5, 2, 4, 6, 5, 3, 4, 6, 5, 6][x - 3] ? MINT : PAPER),
-        (x, y) => ((x - 6.5) ** 2 + (y - 3) ** 2 < 6 ? PINK : PAPER),
-        (x, y) => (y % 2 ? PAPER : x < [11, 0, 8, 0, 12, 0, 6][y] ? SKY : PAPER),
-        (x, y) => ((x >> 1) + (y >> 1)) % 2 ? SUN : PAPER,
+        (x, y) => (y > 4 ? (x < 8 ? DIM : HOT) : x % 5 === 4 ? INK : MID),
+        (x, y) => (x < 3 ? MID : y - 1 < [3, 5, 2, 4, 6, 5, 3, 4, 6, 5, 6][x - 3] ? BRIGHT : INK),
+        (x, y) => ((x - 6.5) ** 2 + (y - 3) ** 2 < 6 ? HOT : DIM),
+        (x, y) => (y % 2 ? INK : x < [11, 0, 8, 0, 12, 0, 6][y] ? BRIGHT : INK),
+        (x, y) => (((x >> 1) + (y >> 1)) % 2 ? MID : INK),
       ];
       for (let i = 0; i < N; i++) {
         const w = Math.floor(i / 112), k = i % 112, x = k % cols, y = Math.floor(k / cols), o = set[i];
@@ -186,7 +191,7 @@
         o.p.applyAxisAngle(Y, a);
         o.q.setFromAxisAngle(Y, a);
         o.s.set(size * 0.94, size * 0.94, y === 7 ? 0.1 : 0.06);
-        o.c.set(y === 7 ? ([TOMATO, SUN, MINT][x] || INK) : art[w](x, y));
+        shade(o, y === 7 ? (x < 3 ? HOT : MID) : art[w](x, y));
         o.bob = w + 1;
       }
       return set;
@@ -196,7 +201,6 @@
       const set = make();
       const plan = ['....a.a....', '....b.b....', '..bbbbbbb..', '..beebeeb..', '..bbbbbbb..', '..bbmmmbb..', 'b.bbbbbbb.b', 'bbbbbbbbbbb', 'b.bbbbbbb.b', '..bb...bb..', '..bb...bb..'];
       const size = Math.min(0.14, R * 0.068);
-      const body = [TOMATO, SKY, PAPER, PINK];
       let i = 0;
       for (let k = 0; k < 4; k++) {
         const a = (k / 4) * Math.PI * 2 + 0.75;
@@ -208,7 +212,7 @@
             o.p.set((x - 5) * size, (5 - y) * size, R + (z ? size : 0) + pop).applyAxisAngle(Y, a);
             o.q.setFromAxisAngle(Y, a);
             o.s.setScalar(size * 0.97);
-            o.c.set(ch === 'a' ? INK : z && ch !== 'b' ? (ch === 'e' ? INK : k === 0 ? PAPER : TOMATO) : body[k]);
+            shade(o, ch === 'a' || (z && ch !== 'b') ? HOT : z ? MID : DIM);
             o.bob = k + 1;
           }
         }));
@@ -218,13 +222,13 @@
 
     function bars(R) {
       const set = make();
-      const cols = 35, arc = (Math.PI * 2 * R) / cols, paint = [PAPER, SUN, INK, SKY, PAPER, TOMATO, SUN];
+      const cols = 35, arc = (Math.PI * 2 * R) / cols;
       for (let i = 0; i < N; i++) {
         const c = i % cols, row = Math.floor(i / cols), a = (c / cols) * Math.PI * 2, o = set[i];
         o.p.set(Math.sin(a) * R, -0.95 + row * 0.118, Math.cos(a) * R);
         o.q.setFromAxisAngle(Y, a);
         o.s.set(arc * 0.74, 0.108, Math.min(0.22, arc * 0.74));
-        o.c.set(paint[c % paint.length]);
+        shade(o, c % 5 === 0 ? BRIGHT : MID);
         o.col = c;
         o.row = row;
       }
@@ -235,8 +239,9 @@
     const now3 = make(), from = make();
     const out = Array.from({ length: N }, () => new T.Vector3(Math.random() - 0.5, Math.random() - 0.35, Math.random() - 0.5).normalize().multiplyScalar(1.6 + Math.random() * 3.2));
     const lag = Array.from({ length: N }, () => Math.random());
-    now3.forEach((o, i) => { o.p.copy(out[i]).multiplyScalar(1.7); o.c.set(i % 3 ? PAPER : INK); });
+    now3.forEach((o, i) => { o.p.copy(out[i]).multiplyScalar(1.7); shade(o, MID); });
 
+    let quality = 1, slow = 0, count = 0;
     let sets = [], mode = 0, since = 0, born = 0, spin = 0.4, push = 0, burst = -1, last = 0, loop = 0, tallView = false;
     const look = { x: 0, y: 0 }, tint = new T.Color(MODES.tony.glow), aim = new T.Color();
     const spinQ = new T.Quaternion(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(), M = new T.Matrix4();
@@ -252,13 +257,22 @@
       const W = stage.clientWidth, H = stage.clientHeight;
       if (!W || !H) return;
       tallView = matchMedia('(max-aspect-ratio: 1/1)').matches;
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, tallView ? 1.75 : 1.5) * quality);
       renderer.setSize(W, H, false);
+      const d = renderer.getPixelRatio(), w = Math.round(W * d), h = Math.round(H * d);
+      full.setSize(w, h);
+      small.forEach((two, i) => two.forEach((one) => one.setSize(Math.max(2, w >> (2 + i * 2)), Math.max(2, h >> (2 + i * 2)))));
+      back.material.uniforms.box.value.set(w, h);
+      globe.material.uniforms.size.value = h * 0.034;
       const view = TALL / (tallView ? 0.565 : 0.62);
       camera.aspect = W / H;
       const far = view / 2 / Math.tan((camera.fov * Math.PI) / 360);
       camera.position.set(0, -TALL / 2 + view / 2, far);
       camera.updateProjectionMatrix();
+      const heart = new T.Vector3(0, 1.75, -2.1);
+      camera.updateMatrixWorld();
+      heart.project(camera);
+      back.material.uniforms.heart.value.set(heart.x / 2 + 0.5, heart.y / 2 + 0.5);
       const R = Math.min(2.5, Math.max(1.3, ((view * W) / H) * 0.41));
       sets = [halo(Math.min(1.95, R * 1.02)), screens(R), robots(R), bars(R)];
       leave();
@@ -266,6 +280,8 @@
 
     function frame(t) {
       loop = 0;
+      // Slow phone: draw fewer pixels until it runs smoothly
+      if (last && t - last < 400) { slow += t - last; if (++count === 50) { if (slow / count > 27 && quality > 0.55) { quality *= 0.8; resize(); } slow = count = 0; } }
       const dt = Math.min(0.05, (t - (last || t)) / 1000);
       last = t;
       const still = calm.matches;
@@ -284,7 +300,7 @@
         p.copy(o.p).applyQuaternion(spinQ);
         q.multiplyQuaternions(spinQ, o.q);
         if (o.tilt) { p.applyQuaternion(o.tilt); q.premultiply(o.tilt); }
-        if (o.shift) { p.y += tallView ? 0.95 : 1.3; p.z -= 2.1; }
+        if (o.shift) { p.y += tallView ? 1.0 : 1.2; p.z -= 1.9; }
         s.copy(o.s);
         if (o.bob && !still) p.y += Math.sin(t * 0.0016 + o.bob * 1.9) * 0.07;
         if (o.col >= 0) {
@@ -314,52 +330,150 @@
       rig.rotation.x = TIP;
       rig.position.y = -0.1;
       const lit = tint.lerp(aim.set(MODES[names[mode]].glow), still ? 1 : 1 - Math.exp(-dt * 5));
-      suit.update({ t: still ? 0 : t, age: still ? 9 : (t - born) / 1000, look, glow: lit, open: blow, back: mode ? 1 : 0, dt, voice });
-      drawHud(still ? 0 : t, lit);
-      renderer.render(world, camera);
+      const clock = still ? 0 : t;
+      suit.update({ t: clock, age: still ? 9 : (t - born) / 1000, look, glow: lit, open: blow, dt, voice });
+      mesh.material.uniforms.tint.value.copy(lit);
+      calmVoice += ((voice ? 1 : 0.14) - calmVoice) * 0.1;
+      globe.rotation.set(0.3, clock * 0.00016 + spin * 0.25, 0.2);
+      globe.scale.setScalar(1 + blow * 0.5);
+      globe.material.uniforms.tint.value.copy(lit);
+      const u = back.material.uniforms;
+      u.time.value = clock / 1000;
+      u.tint.value.copy(lit);
+      u.voice.value = calmVoice;
+      u.power.value = still ? 1 : clamp(((t - born) / 1000 - 0.2) / 1.6);
+      finish();
       if (!still) wake();
     }
     function wake() { if (!loop && !document.hidden) loop = requestAnimationFrame(frame); }
 
-    /* Flat drawing behind everything: a lotus of petals and Nay's voice wave */
-    const hud = $('hud'), ink = hud.getContext('2d');
+    /* Backdrop: smoke, a scalloped lotus dial and Nay's voice line, drawn in one shader */
     let calmVoice = 0;
-    function drawHud(t, light) {
-      const W = stage.clientWidth, H = stage.clientHeight, d = Math.min(devicePixelRatio || 1, 1.5);
-      if (hud.width !== Math.round(W * d) || hud.height !== Math.round(H * d)) { hud.width = Math.round(W * d); hud.height = Math.round(H * d); }
-      ink.setTransform(d, 0, 0, d, 0, 0);
-      ink.clearRect(0, 0, W, H);
-      const color = `#${light.getHexString()}`, cx = W / 2, cy = H * 0.42, big = Math.max(W, H) * 0.62;
-      ink.strokeStyle = color;
-      ink.lineWidth = 1;
-      for (let ring = 0; ring < 4; ring++) {
-        const n = 12 + ring * 4, r1 = big * (0.34 + ring * 0.19), r0 = r1 * 0.72, turn = t * 0.00004 * (ring % 2 ? -1 : 1) + ring * 0.2, half = (Math.PI / n) * 0.92;
-        ink.globalAlpha = 0.34 - ring * 0.06;
-        ink.beginPath();
-        for (let i = 0; i < n; i++) {
-          const a = turn + (i / n) * Math.PI * 2, at = (ang, r) => [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
-          ink.moveTo(...at(a, r0));
-          ink.quadraticCurveTo(...at(a - half * 1.7, r0 + (r1 - r0) * 0.55), ...at(a, r1));
-          ink.quadraticCurveTo(...at(a + half * 1.7, r0 + (r1 - r0) * 0.55), ...at(a, r0));
+    const back = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+      uniforms: { time: { value: 0 }, voice: { value: 0 }, power: { value: 0 }, tint: { value: new T.Color() }, box: { value: new T.Vector2(1, 1) }, heart: { value: new T.Vector2() } },
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+      fragmentShader: `precision highp float;
+        varying vec2 vUv; uniform float time, voice, power; uniform vec3 tint; uniform vec2 box, heart;
+        const float TAU = 6.2831853;
+        float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+        float smoke(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.3 + noise(p * 4.3 + 3.0) * 0.15; }
+        float px;
+        float line(float d, float w) { return smoothstep(w + px, w, abs(d)); }
+        float band(float r, float a, float b) { return smoothstep(a - px, a, r) * smoothstep(b + px, b, r); }
+        void main() {
+          px = 1.3 / box.y;
+          vec2 p = (vUv - heart) * vec2(box.x / box.y, 1.0);
+          float r = length(p), ang = atan(p.y, p.x), grow = smoothstep(0.0, 1.0, power);
+          float g = 0.0, turn = time * 0.05;
+          // scalloped petal outlines, three turning layers
+          for (int i = 0; i < 3; i++) {
+            float k = float(i), n = 12.0 + k * 6.0, dir = mod(k, 2.0) * 2.0 - 1.0;
+            float w = abs(cos((ang + turn * dir) * n * 0.5));
+            g += line(r - (0.4 + k * 0.13) * grow * (0.9 + 0.1 * pow(w, 0.55)), 0.0006) * (0.55 - k * 0.12);
+          }
+          // broken arcs and tick rings
+          float t1 = fract((ang + turn * 1.7) / TAU);
+          g += band(r, 0.335 * grow, 0.352 * grow) * step(t1, 0.42) * 0.2;
+          g += band(r, 0.335 * grow, 0.352 * grow) * step(0.55, t1) * step(t1, 0.63) * 0.9;
+          g += band(r, 0.47 * grow, 0.483 * grow) * step(0.62, fract((ang - turn) / TAU * 90.0)) * 0.42;
+          g += band(r, 0.575 * grow, 0.6 * grow) * step(0.86, fract((ang + turn * 0.6) / TAU * 60.0)) * 0.6;
+          float t2 = fract((ang - turn * 2.3) / TAU * 3.0);
+          g += band(r, 0.625 * grow, 0.63 * grow) * step(t2, 0.7) * 0.6;
+          // far grid of small crosses
+          vec2 c = abs(fract(p * 9.0) - 0.5) / 9.0;
+          float cross1 = max(step(c.x, px * 0.5) * step(c.y, 0.006), step(c.y, px * 0.5) * step(c.x, 0.006));
+          g += cross1 * 0.3 * smoothstep(0.3, 0.8, r);
+          // voice line at chest height
+          float u = vUv.x, fade = sin(u * 3.14159);
+          for (int i = 0; i < 3; i++) {
+            float k = float(i);
+            float y = 0.3 + fade * voice * 0.075 * sin(u * (22.0 + k * 9.0) + time * (6.0 + k * 2.0)) * (0.55 + 0.45 * sin(u * 47.0 - time * 8.0));
+            g += line(vUv.y - y, 0.0008) * (0.8 - k * 0.22);
+          }
+          float fog = smoke(p * 2.6 + vec2(time * 0.035, -time * 0.02));
+          vec3 col = vec3(0.006, 0.010, 0.014);
+          col += tint * (0.05 * exp(-r * r * 11.0) + 0.003 * exp(-r * 1.6)) * (0.35 + fog * 1.3) * power;
+          col += vec3(0.03, 0.045, 0.07) * fog * fog * smoothstep(0.9, 0.0, vUv.y) * 0.5;
+          col += tint * g * 0.42 * power;
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+      depthTest: false, depthWrite: false,
+    }));
+    back.frustumCulled = false;
+    back.renderOrder = -10;
+    world.add(back);
+
+    // A globe of sparks strung along great circles
+    const globe = (() => {
+      const ARCS = 90, EACH = 64, pos = [], bright = [], u = new T.Vector3(), v = new T.Vector3(), p = new T.Vector3();
+      for (let k = 0; k < ARCS; k++) {
+        u.randomDirection();
+        v.randomDirection().cross(u).normalize();
+        const r = 1.35 + Math.random() ** 2 * 0.75, start = Math.random() * 6.28, long = 0.5 + Math.random() * 2.4, b = 0.25 + Math.random() ** 3 * 1.6;
+        for (let j = 0; j < EACH; j++) {
+          const f = j / EACH, a = start + f * long, fuzz = 0.02 + (Math.random() < 0.15 ? 0.14 : 0);
+          p.copy(u).multiplyScalar(Math.cos(a) * r).addScaledVector(v, Math.sin(a) * r);
+          pos.push(p.x + (Math.random() - 0.5) * fuzz, p.y + (Math.random() - 0.5) * fuzz, p.z + (Math.random() - 0.5) * fuzz);
+          bright.push(b * f * (0.4 + Math.random() * 0.6));
         }
-        ink.stroke();
       }
-      calmVoice += ((voice ? 1 : 0.16) - calmVoice) * 0.12;
-      ink.lineWidth = 2;
-      for (let k = 0; k < 3; k++) {
-        ink.globalAlpha = 0.75 - k * 0.24;
-        ink.beginPath();
-        for (let x = 0; x <= W; x += 5) {
-          const u = x / W, fade = Math.sin(u * Math.PI);
-          const y = H * 0.76 + fade * calmVoice * H * 0.085 * Math.sin(u * (19 + k * 7) + t * (0.006 + k * 0.002)) * (0.55 + 0.45 * Math.sin(u * 41 - t * 0.009));
-          ink[x ? 'lineTo' : 'moveTo'](x, y);
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      g.setAttribute('bright', new T.Float32BufferAttribute(bright, 1));
+      return new T.Points(g, new T.ShaderMaterial({
+        uniforms: { tint: { value: new T.Color() }, size: { value: 1 } },
+        vertexShader: 'attribute float bright; varying float vB; uniform float size; void main() { vB = bright; vec4 m = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * (0.6 + bright) / -m.z; gl_Position = projectionMatrix * m; }',
+        fragmentShader: 'varying float vB; uniform vec3 tint; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(mix(tint, vec3(1.0), vB * 0.35) * vB * 2.4 * smoothstep(0.5, 0.1, d), 1.0); }',
+        blending: T.AdditiveBlending, transparent: true, depthWrite: false,
+      }));
+    })();
+    globe.position.set(0, 1.75, -2.1);
+    globe.renderOrder = -5;
+    world.add(globe);
+
+    /* Bloom: keep what is brighter than white, blur it at two sizes, add it back */
+    const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)), post = new T.Scene();
+    quad.frustumCulled = false;
+    post.add(quad);
+    const half = { type: T.HalfFloatType, depthBuffer: false };
+    const full = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
+    const small = [0, 1].map(() => [new T.WebGLRenderTarget(4, 4, half), new T.WebGLRenderTarget(4, 4, half)]);
+    const pass = (uniforms, body) => new T.ShaderMaterial({
+      uniforms, depthTest: false, depthWrite: false,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: `varying vec2 vUv; ${body}`,
+    });
+    const pick = pass({ map: { value: null } }, 'uniform sampler2D map; void main() { vec3 c = min(texture2D(map, vUv).rgb, vec3(6.0)); float m = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(1.15, 1.9, m), 1.0); }');
+    const blur = pass({ map: { value: null }, dir: { value: new T.Vector2() } }, `uniform sampler2D map; uniform vec2 dir;
+      void main() { vec3 c = texture2D(map, vUv).rgb * 0.227; 
+        c += (texture2D(map, vUv + dir * 1.385).rgb + texture2D(map, vUv - dir * 1.385).rgb) * 0.316;
+        c += (texture2D(map, vUv + dir * 3.231).rgb + texture2D(map, vUv - dir * 3.231).rgb) * 0.0703;
+        gl_FragColor = vec4(c, 1.0); }`);
+    const join = pass({ map: { value: full.texture }, a: { value: small[0][0].texture }, b: { value: small[1][0].texture } }, `uniform sampler2D map, a, b;
+      void main() {
+        vec3 c = texture2D(map, vUv).rgb + texture2D(a, vUv).rgb * 0.55 + texture2D(b, vUv).rgb * 0.75;
+        c = mix(c, 0.7 + 0.3 * (1.0 - exp(-(c - 0.7) / 0.3)), step(0.7, c));       // soft shoulder, leaves the portrait alone
+        c = mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+        vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.45;
+        gl_FragColor = vec4(c, 1.0); }`);
+    const draw = (mat, to) => { quad.material = mat; renderer.setRenderTarget(to); renderer.render(post, flat); };
+    function finish() {
+      renderer.setRenderTarget(full);
+      renderer.render(world, camera);
+      small.forEach(([one, two], i) => {
+        if (i) { blur.uniforms.map.value = small[0][0].texture; blur.uniforms.dir.value.set(1 / one.width, 0); draw(blur, one); }
+        else { pick.uniforms.map.value = full.texture; draw(pick, one); }
+        for (let n = 0; n < 2; n++) {
+          blur.uniforms.map.value = one.texture; blur.uniforms.dir.value.set((1 + n) / one.width, 0); draw(blur, two);
+          blur.uniforms.map.value = two.texture; blur.uniforms.dir.value.set(0, (1 + n) / one.height); draw(blur, one);
         }
-        ink.stroke();
-      }
-      ink.globalAlpha = 1;
+      });
+      draw(join, null);
     }
 
-    // The lion follows the pointer
+    // The helm follows the pointer
     addEventListener('pointermove', (e) => { look.x = e.clientX / innerWidth - 0.5; look.y = e.clientY / innerHeight - 0.35; }, { passive: true });
 
     // Drag to spin, tap to scatter
