@@ -1,547 +1,87 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="breach">
+<html lang="en" data-mode="restored">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tony — Cyber Breach Simulation</title>
-  <meta name="description" content="Ultra-concise single-screen profile of Tony with an interactive Breach Mode and Restored Mode simulation." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --bg: #070305;
-      --panel-bg: rgba(20, 7, 11, 0.72);
-      --accent: #ff2a4b;
-      --accent-2: #ff6b81;
-      --accent-dim: rgba(255, 42, 75, 0.14);
-      --accent-border: rgba(255, 42, 75, 0.36);
-      --accent-glow: rgba(255, 42, 75, 0.42);
-      --text-main: #fff1f3;
-      --text-muted: #c9a3aa;
-      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      --display: 'Space Grotesk', 'Inter', sans-serif;
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    html[data-mode="restored"] {
-      --bg: #030a0c;
-      --panel-bg: rgba(6, 20, 24, 0.74);
-      --accent: #10b981;
-      --accent-2: #06b6d4;
-      --accent-dim: rgba(16, 185, 129, 0.14);
-      --accent-border: rgba(6, 182, 212, 0.34);
-      --accent-glow: rgba(16, 185, 129, 0.38);
-      --text-main: #ecfeff;
-      --text-muted: #94b8be;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
-    body {
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-      background-color: var(--bg);
-      color: var(--text-main);
-      font-family: var(--sans);
-      transition: background-color 0.5s ease, color 0.4s ease;
-    }
-
-    /* Full-Screen Matrix / Hex Background Canvas */
-    #matrix-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.52;
-    }
-
-    /* Ambient Radial Vignette */
-    .vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 50% 48%, transparent 25%, rgba(0, 0, 0, 0.72) 100%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(0, 0, 0, 0.16) 0px,
-          rgba(0, 0, 0, 0.16) 1px,
-          transparent 1px,
-          transparent 3px
-        );
-      opacity: 0.65;
-      transition: opacity 0.4s ease;
-    }
-
-    html[data-mode="restored"] .vignette {
-      opacity: 0.32;
-    }
-
-    /* Centered Zero-Scroll Stage */
-    .stage {
-      position: relative;
-      z-index: 10;
-      height: 100dvh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    /* Glassmorphic Cyber Bento Card */
-    .bento-card {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      border-radius: 1.5rem;
-      border: 1px solid var(--accent-border);
-      background: var(--panel-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.65),
-        0 0 36px var(--accent-glow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      padding: 1.75rem 1.5rem 1.5rem;
-      overflow: hidden;
-      transition: border-color 0.45s ease, background-color 0.45s ease, box-shadow 0.45s ease;
-    }
-
-    /* Subtle top edge highlight */
-    .bento-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 12%;
-      right: 12%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
-      opacity: 0.9;
-    }
-
-    /* Avatar Frame (76px x 76px) */
-    .avatar-frame {
-      position: relative;
-      width: 76px;
-      height: 76px;
-      border-radius: 1rem;
-      overflow: hidden;
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 22px var(--accent-glow);
-      background: #0a0a0f;
-      flex-shrink: 0;
-      transition: border-color 0.45s ease, box-shadow 0.45s ease;
-    }
-
-    .avatar-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 20%;
-      display: block;
-      transition: filter 0.45s ease, transform 0.25s ease;
-    }
-
-    /* Breach Mode Avatar Styling */
-    html[data-mode="breach"] .avatar-img {
-      filter: contrast(1.25) saturate(0.75) sepia(0.35) hue-rotate(-38deg);
-    }
-
-    /* Restored Mode Avatar Styling */
-    html[data-mode="restored"] .avatar-img {
-      filter: none;
-    }
-
-    /* Avatar Scanline Overlay in Breach Mode */
-    .avatar-scanlines {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(255, 42, 75, 0.22) 0px,
-        rgba(255, 42, 75, 0.22) 1px,
-        transparent 1px,
-        transparent 4px
-      );
-      opacity: 1;
-      transition: opacity 0.4s ease;
-    }
-
-    html[data-mode="restored"] .avatar-scanlines {
-      opacity: 0;
-    }
-
-    /* Avatar Flicker During Transition */
-    .is-decrypting .avatar-scanlines {
-      opacity: 1;
-      animation: avatarFlicker 0.14s steps(2) infinite;
-    }
-
-    .is-decrypting .avatar-img {
-      filter: contrast(1.4) brightness(1.15);
-    }
-
-    @keyframes avatarFlicker {
-      0% { opacity: 0.2; transform: translateY(-2px); }
-      50% { opacity: 0.95; transform: translateY(2px); }
-      100% { opacity: 0.35; transform: translateY(0); }
-    }
-
-    /* RGB Jitter on Glitch Burst */
-    .glitch-burst .avatar-frame {
-      animation: avatarJitter 0.12s steps(2) infinite;
-      box-shadow: -3px 0 12px rgba(255, 42, 75, 0.8), 3px 0 12px rgba(6, 182, 212, 0.75);
-    }
-
-    @keyframes avatarJitter {
-      0% { transform: translate(-2px, 1px); }
-      33% { transform: translate(2px, -1px); }
-      66% { transform: translate(-1px, -2px); }
-      100% { transform: translate(1px, 2px); }
-    }
-
-    /* Online Corner Dot (Restored Mode Only) */
-    .online-dot {
-      position: absolute;
-      bottom: -3px;
-      right: -3px;
-      width: 16px;
-      height: 16px;
-      border-radius: 9999px;
-      background: #10b981;
-      border: 3px solid #041216;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.85);
-      opacity: 0;
-      transform: scale(0.4);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-
-    html[data-mode="restored"] .online-dot {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* Glitch Headline */
-    .name-heading {
-      font-family: var(--display);
-      position: relative;
-      display: inline-block;
-      letter-spacing: 0.04em;
-    }
-
-    .glitch-burst .name-heading {
-      text-shadow: -2px 0 #ff2a4b, 2px 0 #06b6d4;
-      animation: textShake 0.1s steps(2) infinite;
-    }
-
-    @keyframes textShake {
-      0% { transform: translate(1px, -1px); }
-      50% { transform: translate(-2px, 1px); }
-      100% { transform: translate(1px, 1px); }
-    }
-
-    /* Status Banner Pulse */
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      animation: dotPulse 1.4s ease-in-out infinite;
-    }
-
-    @keyframes dotPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    /* Decryption Progress Bar */
-    .patch-track {
-      height: 4px;
-      width: 100%;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .is-decrypting .patch-track {
-      opacity: 1;
-    }
-
-    .patch-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Mono Utility */
-    .font-mono-hud {
-      font-family: var(--mono);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tony, builder in Bangkok</title>
+<meta name="description" content="Tony is a founder and full-stack builder in Bangkok, making web apps, automation bots and real-world digital ops systems.">
+<meta name="theme-color" content="#a3121b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%238f0f17'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23e2ab4a' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d8f8ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Full-Screen Animated Matrix / Hex Background -->
-  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
-  <div class="vignette" aria-hidden="true"></div>
+<div class="field" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <g id="seams">
+      <path d="M-10 210H300L380 290V560L300 640H-10"/>
+      <path d="M380 290H620L700 210V-10"/>
+      <path d="M300 640L380 720V1010"/>
+      <path d="M1610 150H1420L1340 230V470L1420 550H1610"/>
+      <path d="M1340 230H1130L1060 160V-10"/>
+      <path d="M1420 550L1300 670V1010"/>
+      <path d="M380 720H640L760 840V1010"/>
+      <path d="M1300 670H1080L960 790V1010"/>
+    </g>
+  </svg>
+  <div class="alarm"></div>
+</div>
+<div id="fallback" aria-hidden="true"></div>
+<canvas id="reactor" aria-hidden="true"></canvas>
 
-  <!-- Zero-Scroll Single-Screen Stage -->
-  <main class="stage" id="stage">
-    <section class="bento-card flex flex-col gap-5" aria-label="Tony's Profile Card">
-      <!-- Status Alert Banner (Breach) / Status Badge (Restored) -->
-      <div id="status-banner" class="font-mono-hud flex items-center justify-between gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-dim)] px-3.5 py-2 text-[11px] font-semibold tracking-wider text-[var(--accent)]">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="status-dot shrink-0" aria-hidden="true"></span>
-          <span id="status-title" class="truncate">SYSTEM COMPROMISED</span>
-        </div>
-        <span id="status-sub" class="text-[10px] opacity-85 shrink-0">UNAUTHORIZED ACCESS</span>
+<main>
+  <section class="hero" id="top">
+    <h1 id="name" aria-label="Tony">Tony</h1>
+    <img class="tony" src="tony.webp" width="579" height="913" alt="Tony, arms crossed, smiling, in a pale striped shirt">
+    <div class="intro">
+      <p class="role">Founder and full-stack builder, Bangkok</p>
+      <p class="bio" id="bio">Building web apps, automation bots, and real-world digital ops systems.</p>
+      <div class="actions">
+        <button type="button" id="power">Simulate a breach</button>
+        <button type="button" id="glitch" class="ghost" hidden>Glitch</button>
       </div>
+      <p class="sr" id="status" role="status"></p>
+    </div>
+  </section>
 
-      <!-- Profile Header: Avatar + Identity -->
-      <div class="flex items-center gap-4">
-        <div class="relative shrink-0">
-          <div class="avatar-frame">
-            <img
-              src="avatar.png"
-              alt="Tony"
-              class="avatar-img"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-            />
-            <div class="hidden w-full h-full items-center justify-center font-mono-hud text-xl font-bold tracking-wider text-[var(--accent)] bg-black/90">
-              TB
-            </div>
-            <div class="avatar-scanlines" aria-hidden="true"></div>
-          </div>
-          <span class="online-dot" aria-hidden="true" title="Online"></span>
-        </div>
+  <section class="build" id="build" aria-labelledby="build-h">
+    <h2 id="build-h">What I build</h2>
+    <article data-part="0"><div>
+      <h3>Web apps</h3>
+      <p>The face of the machine, and the part people touch. I build the screens and the servers behind them.</p>
+    </div></article>
+    <article data-part="1"><div>
+      <h3>Automation bots</h3>
+      <p>The coils that keep turning. Telegram bots and scripts take over the work nobody wants to repeat.</p>
+    </div></article>
+    <article data-part="2"><div>
+      <h3>Operations systems</h3>
+      <p>The housing that holds it all. Point of sale and back office, made for the pace of a real restaurant.</p>
+    </div></article>
+  </section>
 
-        <div class="min-w-0 flex-1">
-          <h1 id="profile-name" class="name-heading text-2xl sm:text-3xl font-bold text-[var(--text-main)] leading-tight">
-            Tony
-          </h1>
-          <p id="profile-role" class="font-mono-hud text-[11px] sm:text-xs text-[var(--accent-2)] mt-1 truncate">
-            Founder &amp; Full-Stack Builder · Bangkok
-          </p>
-        </div>
-      </div>
+  <section class="work" id="work" aria-labelledby="work-h">
+    <h2 id="work-h">Where it runs</h2>
+    <ul>
+      <li><a href="https://sites.google.com/view/99restaurantbangkok/home" target="_blank" rel="noopener"><b>99 Restaurant</b><span>Point of sale and daily operations for a restaurant in Bangkok</span></a></li>
+      <li><a href="https://burmanext.asia" target="_blank" rel="noopener"><b>Burma Next</b><span>Digital tools for shops and small businesses</span></a></li>
+      <li><a href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener"><b>GitHub</b><span>Code for web apps and Telegram bots</span></a></li>
+    </ul>
+  </section>
 
-      <!-- Concise One-Line Bio -->
-      <p id="profile-bio" class="text-sm text-[var(--text-muted)] leading-relaxed">
-        Building web apps, automation bots, and real-world digital ops systems.
-      </p>
-
-      <!-- Smooth 1.1s Decryption Progress Bar -->
-      <div class="patch-track" aria-hidden="true">
-        <div class="patch-fill" id="patch-fill"></div>
-      </div>
-
-      <!-- Compact Action Controls -->
-      <div class="flex items-center gap-2.5">
-        <button
-          type="button"
-          id="btn-mode-toggle"
-          class="font-mono-hud flex-1 py-2.5 px-4 rounded-xl text-xs font-bold tracking-widest uppercase border border-[var(--accent)] bg-[var(--accent)] text-black hover:opacity-90 active:scale-[0.98] transition cursor-pointer shadow-[0_0_20px_var(--accent-glow)]"
-        >
-          RESTORE SYSTEM
-        </button>
-        <button
-          type="button"
-          id="btn-glitch"
-          class="font-mono-hud py-2.5 px-4 rounded-xl text-xs font-bold tracking-widest uppercase border border-[var(--accent-border)] bg-black/40 text-[var(--accent)] hover:border-[var(--accent)] hover:bg-[var(--accent-dim)] active:scale-[0.98] transition cursor-pointer"
-        >
-          GLITCH
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    (() => {
-      const root = document.documentElement;
-      const stage = document.getElementById('stage');
-      const statusTitle = document.getElementById('status-title');
-      const statusSub = document.getElementById('status-sub');
-      const profileName = document.getElementById('profile-name');
-      const profileBio = document.getElementById('profile-bio');
-      const btnModeToggle = document.getElementById('btn-mode-toggle');
-      const btnGlitch = document.getElementById('btn-glitch');
-      const patchFill = document.getElementById('patch-fill');
-
-      let currentMode = 'breach';
-      let isTransitioning = false;
-      let glitchTimer = null;
-
-      // Matrix / Hex Background Canvas
-      const canvas = document.getElementById('matrix-canvas');
-      const ctx = canvas.getContext('2d');
-      const hexChars = '0123456789ABCDEF#$%*+-';
-      const fontSize = 14;
-      let drops = [];
-      let width = 0;
-      let height = 0;
-      let rafId = null;
-      let lastFrame = 0;
-
-      function resizeCanvas() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width;
-        canvas.height = height;
-        const columns = Math.max(1, Math.floor(width / fontSize));
-        drops = Array.from({ length: columns }, () => Math.random() * -40);
-      }
-
-      function drawMatrix(timestamp) {
-        if (timestamp - lastFrame >= 45) {
-          lastFrame = timestamp;
-          const isRestored = currentMode === 'restored';
-          ctx.fillStyle = isRestored ? 'rgba(3, 10, 12, 0.085)' : 'rgba(7, 3, 5, 0.085)';
-          ctx.fillRect(0, 0, width, height);
-
-          ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
-
-          for (let i = 0; i < drops.length; i++) {
-            const ch = hexChars[Math.floor(Math.random() * hexChars.length)];
-            const x = i * fontSize;
-            const y = drops[i] * fontSize;
-
-            if (isRestored) {
-              ctx.fillStyle = i % 3 === 0 ? '#06b6d4' : '#10b981';
-            } else {
-              ctx.fillStyle = i % 5 === 0 ? '#ff6b81' : '#ff2a4b';
-            }
-
-            ctx.fillText(ch, x, y);
-
-            if (y > height && Math.random() > 0.975) {
-              drops[i] = 0;
-            }
-            drops[i] += 1;
-          }
-        }
-        rafId = requestAnimationFrame(drawMatrix);
-      }
-
-      // Brief text scramble effect for decryption polish
-      function scrambleText(el, finalText, durationMs = 650) {
-        const glyphs = '!@#$%01ABCDEF<>';
-        const start = performance.now();
-        function step(now) {
-          const progress = Math.min(1, (now - start) / durationMs);
-          const revealed = Math.floor(progress * finalText.length);
-          let output = '';
-          for (let i = 0; i < finalText.length; i++) {
-            if (i < revealed || finalText[i] === ' ') {
-              output += finalText[i];
-            } else {
-              output += glyphs[Math.floor(Math.random() * glyphs.length)];
-            }
-          }
-          el.textContent = output;
-          if (progress < 1) {
-            requestAnimationFrame(step);
-          } else {
-            el.textContent = finalText;
-          }
-        }
-        requestAnimationFrame(step);
-      }
-
-      // Apply UI state for Breach Mode vs. Restored Mode
-      function applyMode(mode) {
-        currentMode = mode;
-        root.setAttribute('data-mode', mode);
-
-        if (mode === 'breach') {
-          statusTitle.textContent = 'SYSTEM COMPROMISED';
-          statusSub.textContent = 'UNAUTHORIZED ACCESS';
-          profileBio.textContent = 'Unauthorized breach simulation active. Restore system to clear interference.';
-          btnModeToggle.textContent = 'RESTORE SYSTEM';
-          btnGlitch.style.display = 'inline-flex';
-          scrambleText(profileName, 'Tony', 420);
-        } else {
-          statusTitle.textContent = 'SYSTEM SECURE';
-          statusSub.textContent = 'ONLINE';
-          profileBio.textContent = 'Building web apps, automation bots, and real-world digital ops systems.';
-          btnModeToggle.textContent = 'SIMULATE HACK';
-          btnGlitch.style.display = 'none';
-          scrambleText(profileName, 'Tony', 520);
-        }
-      }
-
-      // 1.1-second decryption / patching transition
-      function toggleModeWithTransition() {
-        if (isTransitioning) return;
-        isTransitioning = true;
-        const nextMode = currentMode === 'breach' ? 'restored' : 'breach';
-
-        stage.classList.add('is-decrypting');
-        btnModeToggle.disabled = true;
-        btnModeToggle.textContent = nextMode === 'restored' ? 'DECRYPTING...' : 'BREACHING...';
-        statusTitle.textContent = nextMode === 'restored' ? 'PATCHING SYSTEM' : 'INJECTING PAYLOAD';
-        statusSub.textContent = nextMode === 'restored' ? 'RESTORING...' : 'OVERRIDING...';
-
-        patchFill.style.transition = 'none';
-        patchFill.style.width = '0%';
-        void patchFill.offsetWidth;
-        patchFill.style.transition = 'width 1.1s cubic-bezier(0.22, 1, 0.36, 1)';
-        patchFill.style.width = '100%';
-
-        setTimeout(() => {
-          applyMode(nextMode);
-          stage.classList.remove('is-decrypting');
-          patchFill.style.width = '0%';
-          btnModeToggle.disabled = false;
-          isTransitioning = false;
-        }, 1100);
-      }
-
-      // Glitch Burst Button (Breach Mode)
-      function triggerGlitchBurst() {
-        if (currentMode !== 'breach' || isTransitioning) return;
-        clearTimeout(glitchTimer);
-        stage.classList.add('glitch-burst');
-        scrambleText(statusTitle, 'SYSTEM COMPROMISED', 380);
-        glitchTimer = setTimeout(() => {
-          stage.classList.remove('glitch-burst');
-        }, 480);
-      }
-
-      btnModeToggle.addEventListener('click', toggleModeWithTransition);
-      btnGlitch.addEventListener('click', triggerGlitchBurst);
-      window.addEventListener('resize', resizeCanvas);
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden && rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        } else if (!document.hidden && !rafId) {
-          rafId = requestAnimationFrame(drawMatrix);
-        }
-      });
-
-      window.addEventListener('load', () => {
-        resizeCanvas();
-        rafId = requestAnimationFrame(drawMatrix);
-      });
-    })();
-  </script>
+  <section class="contact" id="contact" aria-labelledby="contact-h">
+    <div>
+      <h2 id="contact-h">Have something to build?</h2>
+      <p>Tell me what slows you down and I will tell you what I would make.</p>
+      <a class="mail" href="mailto:tony@burmanext.asia">tony@burmanext.asia</a>
+      <button type="button" id="copy">Copy email</button>
+    </div>
+    <footer><span>Tony, Bangkok</span><span id="clock"></span><a href="#top">Back to top</a></footer>
+  </section>
+</main>
+<script src="three.min.js"></script>
+<script src="reactor.js"></script>
 </body>
 </html>
