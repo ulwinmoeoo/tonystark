@@ -1,49 +1,35 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="tony">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tony, builder in Bangkok</title>
 <meta name="description" content="Tony is a founder and full-stack builder in Bangkok, making web apps, automation bots and real-world digital ops systems.">
-<meta name="theme-color" content="#05080b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b0e'/%3E%3Cpath d='M7 8h18v6h-6v12h-6V14H7z' fill='%232ff0b0'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M5 6h22v7h-7v14h-8V13H5z' fill='%23ff5a24'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,400..900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="light" aria-hidden="true"></canvas>
+<div class="plain" aria-hidden="true"><i></i><img src="tony.webp" alt=""></div>
+<p id="time"></p>
 <main>
-  <div class="stage" id="stage">
-    <img class="tony" src="tony.webp" width="579" height="913" alt="Tony, arms crossed, smiling, in a pale striped shirt">
-    <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="nay">
-      <b>Nay</b>
-      <p id="say">I am Nay, the assistant on this page. Tap a tab and I will show you around.</p>
-    </div>
-    <p class="clock" id="clock"></p>
+  <h1>Tony</h1>
+  <div class="about" aria-live="polite">
+    <h2 id="title"></h2>
+    <p id="text"></p>
   </div>
-  <div class="sheet">
-    <div class="tabs" role="tablist" aria-label="What Tony does">
-      <button role="tab" id="t-tony" aria-controls="panel" aria-selected="true">Tony</button>
-      <button role="tab" id="t-web" aria-controls="panel" aria-selected="false" tabindex="-1">Web apps</button>
-      <button role="tab" id="t-bots" aria-controls="panel" aria-selected="false" tabindex="-1">Bots</button>
-      <button role="tab" id="t-ops" aria-controls="panel" aria-selected="false" tabindex="-1">Systems</button>
-    </div>
-    <h1>Tony</h1>
-    <div id="panel" role="tabpanel" aria-labelledby="t-tony">
-      <h2 id="title">Founder and full&#8288;-&#8288;stack builder, Bangkok</h2>
-      <p id="text">Building web apps, automation bots, and real&#8288;-&#8288;world digital ops systems.</p>
-    </div>
-    <div class="links">
-      <a id="link" href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener">See my GitHub</a>
-      <button type="button" id="copy">Copy my email</button>
-      <a class="mail" href="mailto:tony@burmanext.asia">tony@burmanext.asia</a>
-    </div>
+  <div class="doors" role="group" aria-label="Change the doorway">
+    <button id="d0" aria-pressed="true">Tony</button>
+    <button id="d1" aria-pressed="false">Web apps</button>
+    <button id="d2" aria-pressed="false">Bots</button>
+    <button id="d3" aria-pressed="false">Systems</button>
   </div>
+  <p class="links"><a href="mailto:tony@burmanext.asia">tony@burmanext.asia</a><a id="link" href="https://github.com/ulwinmoeoo" target="_blank" rel="noopener">GitHub</a></p>
 </main>
-<script src="three.min.js"></script>
-<script src="suit.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
